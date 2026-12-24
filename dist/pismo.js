@@ -36,8 +36,8 @@ function renderScript(root) {
   }
 }
 
-const labelledElements = [...document.querySelectorAll('[aria-label],img[alt]')].flatMap(element =>
-  ['aria-label', 'alt'].filter(name => element.hasAttribute(name)).map(name => ({
+const labelledElements = [...document.querySelectorAll('[aria-label],img[alt],iframe[title]')].flatMap(element =>
+  ['aria-label', 'alt', 'title'].filter(name => element.hasAttribute(name)).map(name => ({
     element, name, text: element.getAttribute(name)
   })));
 const latinTitle = document.title;

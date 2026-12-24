@@ -38,3 +38,11 @@ Korisnik je potvrdio adresu kancelarije za susrete uživo: Cara Dušana 11/98, G
 Opisi sedam usluga zasnivaju se na postojećoj ponudi savjetovališta. Primjeri za razgovor su ilustrativni. Podaci o zvanju Nebojše Šajinovića u strukturiranom zapisu zasnivaju se na novijoj biografiji koju je dostavio korisnik.
 
 Kratki opisi teškoća na stranicama o anksioznosti i depresiji provjereni su prema pregledima Svjetske zdravstvene organizacije [Anxiety disorders](https://www.who.int/news-room/fact-sheets/detail/anxiety-disorders) i [Depressive disorder](https://www.who.int/news-room/fact-sheets/detail/depression).
+
+## Kontakt, privatnost i podrška u krizi, 24. decembra 2026.
+
+Korisnik je potvrdio da je rukovalac podacima iz primljenih upita Nebojša Šajinović, savjetovalište BITI ZDRAV. Kontaktna email adresa preuzeta je iz postojećeg obrasca. Podaci o obrazovanju i sertifikaciji potiču iz dostavljene biografije. Edukacija pri Asocijaciji sistemskih terapeuta Srbije ne potvrđuje članstvo. Za objavu recenzija potrebna je izričita saglasnost za javnu objavu, a za TV gostovanje provjeren link na stručni razgovor.
+
+Dom zdravlja Doboj navodi broj i radno vrijeme [Službe hitne medicinske pomoći](https://www.domzdravljadoboj.ba/sluzba-hitne-medicinske-pomoci/) i [Centra za zaštitu mentalnog zdravlja](https://www.domzdravljadoboj.ba/centar-za-zastitu-mentalnog-zdravlja/). Centar među aktivnostima navodi intervencije u krizi. Objavljen je kontakt Centra u radno vrijeme. Posebna cjelodnevna krizna linija nije potvrđena.
+
+Google karta označava zgradu u ulici Cara Dušana 11 u Doboju. Broj kancelarije ostaje u tekstualnoj adresi. Učitavanje karte je izbor posjetioca. [Googleova pravila privatnosti](https://policies.google.com/privacy?hl=bs) opisuju obradu tehničkih podataka.

@@ -43,13 +43,13 @@ Dodana je sekcija predstavljanja savjetovališta i oznaka „Psiholog”, prema 
 
 ## Šta još treba potvrditi
 
-Kvalifikacije terapeuta, terapijske metode, cijene, trajanje, dostupnost termina, aktuelni izbor platforme za online susrete, saglasnosti za maloljetnike i pravila privatnosti. Fotografiju zamijeniti autentičnom kada bude dostupna. Telefon je aktivan tel link, a Facebook vodi na korisnikov potvrđeni profil. Nema izmišljenih biografija, recenzija ili automatskog zakazivanja. Obrazac priprema prijedlog za naknadni dogovor.
+Cijene, trajanje, dostupnost termina, aktuelni izbor platforme za online susrete, saglasnosti za maloljetnike i pravila privatnosti. Za obrazovanje i sertifikaciju korištena je novija biografija koju je dostavio vlasnik projekta. Fotografiju zamijeniti autentičnom kada bude dostupna. Telefon je aktivan tel link, a Facebook vodi na korisnikov potvrđeni profil. Nema izmišljenih biografija, recenzija ili automatskog zakazivanja. Obrazac priprema prijedlog za naknadni dogovor.
 
 Produkcijska početna stranica je `dist/index.html`. U GitHub Settings → Pages odaberite GitHub Actions. Ručni postupak Publish BITI ZDRAV objavljuje sadržaj direktorijuma `dist/`. Kanonski domen je https://bitizdrav.org/. U istom direktorijumu su politika privatnosti, robots.txt i sitemap.xml.
 
 ### Potvrde vlasnika prije objave
 
-- Potvrditi pravni identitet i kontakt kontrolora podataka, svrhe i pravni osnov za obradu primljenih poruka, primaoce, mjesto obrade, rokove čuvanja, prava i postupak za zahtjeve korisnika. Dopuniti politiku privatnosti prema stvarnoj praksi.
+- Potvrditi svrhe i pravni osnov za obradu primljenih poruka, primaoce, mjesto obrade, rokove čuvanja, prava i postupak za zahtjeve korisnika. Dopuniti politiku privatnosti prema stvarnoj praksi.
 - Provjeriti primaoca emaila i aktuelne društvene profile, cijene, trajanje, ponuđene platforme i dostupnost. Potvrditi saglasnosti za maloljetnike i granice povjerljivosti.
 - Potvrditi aktuelnost vremenski promjenljivih biografskih podataka, dozvole za objavu fotografija, citata i porodičnih podataka te odobrenje za javno indeksiranje.
 
@@ -58,10 +58,8 @@ Instalacija i prvi prompt nalaze se u `agent-package/README.md`. Paket ne zahtij
 
 ## Prijedlog termina i kontakt
 
-Sekcija „S kim razgovarate” dopunjena je iz dostavljenog snimka objave iz 2023; status supervizije je naveden uz datum izvora. Instagram je povezan u predstavljanju, kontaktu i podnožju.
+Sekcija „S kim razgovarate” prikazuje potvrđena stručna zvanja. Istorijski podatak iz 2023. ostaje u `SOURCES.md`. Instagram je povezan u predstavljanju, kontaktu i podnožju.
 
-Obrazac lokalno priprema poruku s načinom susreta, željenim datumom i vremenom u zoni `Europe/Sarajevo`. Za online razgovor moguće je navesti željenu platformu (Viber, Zoom, WhatsApp ili prema dogovoru); ona se uključuje u pripremljenu poruku. Prošli datumi i proteklo vrijeme za današnji dan nisu prihvaćeni. Obrazac ne prikazuje raspoloživost, ne rezerviše termin, ne stvara video sastanak i ne šalje podatke serveru. Posjetilac kopira poruku i šalje je sam.
+Obrazac lokalno priprema poruku s načinom susreta, željenim datumom i vremenom u zoni `Europe/Sarajevo`. Za online razgovor moguće je navesti željenu platformu (Viber, Zoom, WhatsApp ili prema dogovoru); ona se uključuje u pripremljenu poruku. Prošli datumi i proteklo vrijeme za današnji dan nisu prihvaćeni. Obrazac ne prikazuje raspoloživost, ne rezerviše termin, ne stvara video sastanak i ne šalje podatke serveru. Posjetilac može kopirati poruku ili je otvoriti u aplikaciji za email. Sam odlučuje o slanju.
 
-Za aktiviranje email linka unesite potvrđenu javnu adresu savjetovališta u `practiceEmail` u `dist/app.js`. Tada se prikazuju kontakt email i dugme za otvaranje email aplikacije s pripremljenim predmetom i tekstom. Dok adresa nije potvrđena, email akcije su skrivene. Za automatsko zakazivanje potreban je stvarni kalendar savjetovališta i potvrđena pravila raspoloživosti.
-
-Dopuna 20. novembra 2026: pregled oblasti rada proširen je prema dostavljenoj slici, dodan je direktan pristup dogovoru iz menija i objašnjenje potvrde termina u FAQ-u. Korisnik je izričito odložio unos email adrese za kasnije.
+Obrazac koristi potvrđenu adresu iz kontakta na početnoj stranici (`#contact-email`). Pri promjeni adrese uskladite i linkove u dijelu za dogovor, JSON-LD i politiku privatnosti. Ugrađena karta se povezuje sa Googleom tek kada posjetilac izabere „Prikažite Google kartu“. Link za upute dostupan je i bez JavaScripta.

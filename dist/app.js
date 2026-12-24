@@ -26,8 +26,23 @@ document.querySelector('#prepare-button').addEventListener('click', showPreparat
 dialog.querySelectorAll('.close-button, .dialog-done').forEach(button => button.addEventListener('click', () => dialog.close()));
 dialog.addEventListener('click', event => { if (event.target === dialog) { const box = dialog.getBoundingClientRect(); if(event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close(); } });
 
-// Set only to the practice's confirmed public contact address.
-const practiceEmail = 'savjetovalistesajinovic@gmail.com';
+// Keep Google off the page until the visitor opens the map.
+const mapButton = document.querySelector('#map-toggle');
+const locationMap = document.querySelector('#location-map');
+const [showMap, hideMap] = mapButton.querySelectorAll('span');
+mapButton.addEventListener('click', () => {
+  const opening = locationMap.hidden;
+  if (opening) locationMap.src = locationMap.dataset.src;
+  else locationMap.removeAttribute('src');
+  locationMap.hidden = !opening;
+  showMap.hidden = opening;
+  hideMap.hidden = !opening;
+  mapButton.setAttribute('aria-expanded', String(opening));
+});
+document.querySelector('.contact-map').hidden = false;
+
+// Use the same confirmed address for the contact link and appointment drafts.
+const practiceEmail = document.querySelector('#contact-email').textContent.trim();
 const appointmentForm = document.querySelector('#appointment-form');
 const appointmentDate = document.querySelector('#appointment-date');
 const appointmentTime = document.querySelector('#appointment-time');
@@ -57,10 +72,6 @@ function emailLink(body) {
 }
 appointmentDate.min = sarajevoNow().date;
 if (practiceEmail) {
-  const contactEmail = document.querySelector('#contact-email');
-  contactEmail.href = `mailto:${practiceEmail}`;
-  contactEmail.textContent = practiceEmail;
-  contactEmail.hidden = false;
   appointmentEmail.hidden = false;
   document.querySelector('#delivery-help').textContent = 'Otvorite pripremljenu poruku u svojoj email aplikaciji, pregledajte je i pošaljite. Možete je i kopirati. Otvaranje emaila ne šalje poruku niti rezerviše termin.';
 }
