@@ -57,7 +57,8 @@ function initializeScriptSwitch() {
     activeScript = button.dataset.script;
     try { localStorage.setItem('pismo', activeScript); } catch { /* Session-only preference. */ }
     renderPageScript();
-    if (!appointmentResult.hidden) updateAppointmentDraft();
-    for (const field of [appointmentDate, appointmentTime, appointmentForm.elements.phone]) field.setCustomValidity('');
+    scriptSwitch.dispatchEvent(new Event('scriptchange'));
   });
 }
+
+document.addEventListener('DOMContentLoaded', initializeScriptSwitch);

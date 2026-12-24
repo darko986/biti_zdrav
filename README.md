@@ -20,13 +20,18 @@ Primijenjen je korisnikov originalni znak iz `dist/assets/biti-zdrav-brand.jpg`:
 
 ## Izbor stacka
 
-Semantički HTML, CSS i mali vanilla JavaScript odgovaraju jednoj sadržajnoj stranici s mobilnom navigacijom, FAQ sekcijom i dijalozima. Nema klijentskog frameworka, vanjskih fontova, analitike niti kontakt podataka koji se šalju trećim servisima. Budući CMS ili sistem zakazivanja može se dodati prema stvarnim potrebama; Angular i React nisu unaprijed nametnuti.
+Sajt koristi statički HTML, CSS i JavaScript bez dodatnih zavisnosti. Početna stranica sadrži mobilnu navigaciju, FAQ, dijalog i obrazac. Svaka od sedam usluga ima svoju stranicu, kao i teme anksioznosti i depresije. Naslovi kartica vode na stranice usluga.
+
+## Održavanje stranica
+
+Pri izmjeni sadržaja ažurirajte `lastmod` za odgovarajući URL u `dist/sitemap.xml`. Pri dodavanju stranice provjerite kanonski URL, Open Graph i Twitter podatke te poveznice s početne stranice. Pitanja i odgovori u `FAQPage` dijelu JSON-LD zapisa u `dist/index.html` moraju odgovarati vidljivom tekstu. Pitanje o cijeni i trajanju izostavljeno je iz tog zapisa do potvrde podataka.
 
 ## Datoteke
 
 - `dist/index.html`: sadržaj, SEO i struktura.
 - `dist/style.css`: responsive dizajn i pristupačni fokus.
 - `dist/app.js`: meni, odabir oblasti podrške i dijalozi.
+- `dist/pismo.js`: izbor latinice i ćirilice na početnoj stranici i stranicama usluga i tema.
 - `dist/assets/space.jpg`: ilustrativni enterijer s Unsplash izvora https://images.unsplash.com/photo-1600210492486-724fe5c67fb0; nije fotografija savjetovališta.
 - `agent-package/`: tražene četiri datoteke za Codex agenta i vještinu.
 - `AGENTS.md`: pravila za održavanje ovog projekta.

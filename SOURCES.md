@@ -32,3 +32,9 @@ Predstavljanje je prošireno parafrazom tih podataka. Status supervizije i platf
 Na zahtjev korisnika biografski uvod je preoblikovan u direktno predstavljanje Nebojše, bez prepričavanja objave i upućivanja posjetilaca da se raspituju o obrazovanju. U biografiji se navode samo postojeći podaci o zanimanju, savjetovalištu, populacijama i oblastima rada. Nisu dodati fakultet, diplome, licence, godine iskustva niti tvrdnja o aktuelnom statusu supervizije. Istorijski izvor ostaje dokumentovan ovdje i uz detaljan pregled oblasti rada.
 
 Korisnik je potvrdio adresu kancelarije za susrete uživo: Cara Dušana 11/98, Garden 1, Doboj. Dugme „Kako do nas” koristi ovu adresu kao odredište u Google mapama.
+
+## Stranice usluga i tema od 24. decembra 2026.
+
+Opisi sedam usluga zasnivaju se na postojećoj ponudi savjetovališta. Primjeri za razgovor su ilustrativni. Podaci o zvanju Nebojše Šajinovića u strukturiranom zapisu zasnivaju se na novijoj biografiji koju je dostavio korisnik.
+
+Kratki opisi teškoća na stranicama o anksioznosti i depresiji provjereni su prema pregledima Svjetske zdravstvene organizacije [Anxiety disorders](https://www.who.int/news-room/fact-sheets/detail/anxiety-disorders) i [Depressive disorder](https://www.who.int/news-room/fact-sheets/detail/depression).

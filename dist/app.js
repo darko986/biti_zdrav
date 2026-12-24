@@ -112,4 +112,7 @@ document.querySelector('#copy-message').addEventListener('click', async () => {
   }
 });
 
-initializeScriptSwitch();
+scriptSwitch.addEventListener('scriptchange', () => {
+  if (!appointmentResult.hidden) updateAppointmentDraft();
+  for (const field of [appointmentDate, appointmentTime, appointmentForm.elements.phone]) field.setCustomValidity('');
+});
