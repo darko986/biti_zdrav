@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src https://rnmfvvuujkuoovjewfxy.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://rnmfvvuujkuoovjewfxy.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css?v=2">
-<script type="module" src="panel.js?v=2"></script>
+<link rel="stylesheet" href="panel.css?v=3">
+<script type="module" src="panel.js?v=3"></script>
 <link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
@@ -34,6 +34,7 @@
     </div>
     <nav id="sections" aria-label="Kontrolna tabla">
       <button data-view="posts" aria-current="page">Blog</button>
+      <button data-view="pages">Tekstovi sajta</button>
       <button data-view="members" id="team-tab" hidden>Članovi tima</button>
       <button data-view="profile">Lozinka</button>
     </nav>
@@ -91,6 +92,35 @@
             <button class="button" id="publish" value="publish" hidden>Objavite na stagingu</button>
           </div>
           <p role="status" id="save-status"></p>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="pages" hidden>
+      <div class="heading-row">
+        <h2>Tekstovi sajta</h2>
+        <a class="back" id="open-page" href="../" target="_blank" rel="noopener">Pogledajte staging ↗</a>
+      </div>
+      <p class="hint">Tim dijeli jedan nacrt po odjeljku. Samo administrator može objaviti promjene na stagingu.</p>
+      <label for="page-select">Stranica ili odjeljak</label>
+      <select id="page-select"></select>
+      <p id="page-status" role="status"></p>
+      <button id="reload-page" class="secondary" hidden>Učitajte ponovo</button>
+      <form id="page-form" method="post" hidden>
+        <fieldset>
+          <div class="heading-row">
+            <p id="page-state" class="badge"></p>
+            <label class="filter"><input type="checkbox" id="changed-only"> Samo izmjene</label>
+          </div>
+          <div id="page-fields"></div>
+          <p id="no-changes" hidden>Tekst se podudara s onim na stagingu.</p>
+          <div class="actions">
+            <button class="secondary" value="draft">Sačuvajte nacrt</button>
+            <button class="button" id="send-page" value="review">Pošaljite na pregled</button>
+            <button class="button" id="approve-page" value="publish" hidden>Objavite na stagingu</button>
+            <button class="back" type="button" id="discard-page" hidden>Odbacite nacrt</button>
+          </div>
+          <p id="page-result" role="status"></p>
         </fieldset>
       </form>
     </section>

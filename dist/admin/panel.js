@@ -1,5 +1,6 @@
 import { ready, token, remaining, request, signOut } from './auth.js?v=2';
 import { showPosts, canLeave, resetEditor } from './editor.js';
+import { openPages, closePages, canLeavePages } from './pages.js';
 import { element } from '../blog/render.js';
 
 const byId = id => document.getElementById(id);
@@ -23,6 +24,7 @@ function clearPanel() {
   moderator.reset();
   password.reset();
   resetEditor();
+  closePages();
 }
 
 function leave(reason) {
@@ -60,8 +62,9 @@ function memberRow(member) {
 }
 
 function navigate(view) {
-  if ((view === 'members' && !admin) || !canLeave()) return;
+  if ((view === 'members' && !admin) || !canLeave() || !canLeavePages()) return;
   resetEditor();
+  closePages();
   moderator.reset();
   password.reset();
   byId('pw-status').textContent = teamStatus.textContent = '';
@@ -73,6 +76,7 @@ function navigate(view) {
   }
   if (view === 'posts') showPosts(admin);
   if (view === 'members') loadPanel();
+  if (view === 'pages') openPages(admin);
 }
 for (const tab of document.querySelectorAll('[data-view]')) {
   tab.addEventListener('click', () => navigate(tab.dataset.view));
@@ -161,7 +165,7 @@ password.addEventListener('submit', async event => {
   } finally { fields.disabled = false; }
 });
 
-logout.addEventListener('click', () => { if (canLeave()) leave(); });
+logout.addEventListener('click', () => { if (canLeave() && canLeavePages()) leave(); });
 window.addEventListener('pagehide', clearPanel);
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPanel(); });
@@ -170,6 +174,7 @@ if (ready && token() && remaining() > 0) {
   if (expiry > 120000) setTimeout(() => {
     status.textContent = 'Prijava ističe za dvije minute. Sačuvajte izmjene.';
     byId('save-status').textContent = status.textContent;
+    byId('page-result').textContent = status.textContent;
   },expiry - 120000);
   setTimeout(() => leave('expired'), expiry);
 }

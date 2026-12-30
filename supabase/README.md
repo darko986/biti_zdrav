@@ -88,3 +88,27 @@ naloga i upis moderatora preko okidača čine jednu transakciju.
 - [Test prava pristupa](tests/blog.sql) uključuje i test tima. Pokrenite ga
   samo u praznoj lokalnoj testnoj bazi naredbom
   `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/blog.sql`.
+
+## Tekstovi sajta
+
+[Migracija odjeljaka](migrations/20261230205427_page_content.sql) dodaje dvije tabele.
+U panelu izaberite **Tekstovi sajta**, a zatim odjeljak početne stranice, uslugu
+ili temu. Uređujte latinicom. Podržan je običan tekst, a oznake ostaju u HTML-u.
+
+- Svaki odjeljak ima jedan zajednički nacrt u `bz_page_drafts`. Aktivni članovi
+  tima mogu ga čitati i uređivati. **Pošaljite na pregled** označava odjeljak
+  u izborniku. Čuvanje je ručno. U slučaju sukoba verzija kopirajte svoje
+  izmjene prije ponovnog učitavanja.
+- **Samo izmjene** prikazuje polja koja se razlikuju od staginga. Admin može
+  odbaciti nacrt ili objaviti cijeli odjeljak. Funkcija `bz_publish_page`
+  provjerava reviziju i u istoj transakciji prenosi tekst u `bz_page_content`
+  i uklanja radnu kopiju. Samo odobreni tekst je javno dostupan.
+- Objavljena promjena je vidljiva nakon osvježavanja staginga. Izvorni HTML
+  ostaje rezerva bez JavaScripta ili u slučaju greške API-ja. Za povratak na
+  početni sadržaj izaberite **Vratite izvorni tekst** i ponovo objavite.
+- Atributi `data-copy` u HTML-u imaju stalne oznake. Ne mijenjajte oznake
+  postojećih polja niti redoslijed tekstualnih dijelova unutar iste oznake.
+  Pri dodavanju novog elementa dajte mu novu oznaku u odgovarajućoj grupi.
+  Kod promjene strukture FAQ-a uskladite `syncFaq` u `dist/page-content.js`.
+- [SQL testovi](tests/pages.sql) uključuju prethodne dvije faze. Pokrenite ih
+  samo u praznoj lokalnoj bazi pomoću `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/pages.sql`.

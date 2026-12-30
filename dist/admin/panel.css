@@ -125,3 +125,33 @@
   .dashboard .button,.secondary { padding:12px 14px; font-size:14px; gap:12px; }
   #body { padding:12px; }
 }
+
+/* Radne verzije tekstova sa stranica */
+#sections { flex-wrap:wrap; row-gap:2px; }
+#pages { max-width:840px; margin:auto; }
+#pages select {
+  width:100%; padding:14px; background:#fffdf9; color:var(--ink); font:inherit;
+  border:1px solid #a69980; border-radius:4px;
+}
+#pages select:focus-visible { outline:3px solid #87652d; outline-offset:3px; }
+#pages .filter { display:flex; gap:8px; align-items:center; font-size:15px; margin:0; }
+#changed-only { width:18px; height:18px; accent-color:#87652d; }
+#pages #page-form { max-width:none; }
+.copy-field { border-top:1px solid var(--line); padding:22px 0; }
+.copy-field.modified { border-color:#a48339; }
+.copy-field .heading-row { margin-bottom:8px; gap:4px 12px; }
+.copy-field .heading-row label { margin:0; font-weight:bold; }
+.copy-field .back { padding:6px 0; }
+.copy-field .previous {
+  padding:12px 16px; background:var(--sage); margin:8px 0 12px;
+  font-size:15px; border-left:3px solid #b6974c; white-space:pre-line;
+}
+#pages textarea { line-height:1.55; field-sizing:content; min-height:72px; max-height:26em; }
+#page-form .actions { padding:18px 0; border-top:1px solid var(--line); }
+#page-form .heading-row:first-child { margin-bottom:14px; }
+@media(max-width:540px) {
+  #sections { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  #sections button { padding:12px 0; }
+  #pages .heading-row { gap:6px; }
+  #page-form .actions > button { width:100%; justify-content:center; }
+}
