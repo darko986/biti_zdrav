@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="bs-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://rnmfvvuujkuoovjewfxy.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Prijava za tim | BITI ZDRAV</title>
+<link rel="icon" href="../assets/biti-zdrav-brand.jpg">
+<link rel="stylesheet" href="../style.css?v=4">
+<link rel="stylesheet" href="../admin/panel.css">
+<script type="module" src="../admin/login.js"></script>
+</head>
+<body class="team">
+<header class="wrap team-header">
+  <a class="brand" href="../" aria-label="BITI ZDRAV — početna"><img class="brand-logo" src="../assets/biti-zdrav-brand.jpg" width="64" height="64" alt=""><span>biti zdrav<span class="brand-sub">PSIHOTERAPIJA I SAVJETOVALIŠTE</span></span></a>
+  <a href="../" class="back">← Nazad na sajt</a>
+</header>
+<main class="wrap signin">
+  <div class="signin-copy">
+    <p class="eyebrow"><span class="dot"></span> TIM BITI ZDRAV · STAGING</p>
+    <h1>Prijava <em>za tim</em></h1>
+    <p>Pristup imaju samo članovi tima. Za dogovor termina posjetite <a href="../#dogovor">stranicu za kontakt</a>.</p>
+  </div>
+  <form id="login" method="post">
+    <fieldset disabled>
+      <legend>Podaci za prijavu</legend>
+      <label for="email">Email adresa</label>
+      <input id="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="password">Lozinka</label>
+      <div class="password">
+        <input id="password" type="password" required autocomplete="current-password">
+        <button type="button" id="reveal" aria-controls="password" aria-label="Prikaži lozinku">Prikaži</button>
+      </div>
+      <button class="button" type="submit">Prijavite se <span aria-hidden="true">→</span></button>
+    </fieldset>
+    <p role="status" id="status"></p>
+    <noscript>Za prijavu uključite JavaScript.</noscript>
+  </form>
+</main>
+</body>
+</html>

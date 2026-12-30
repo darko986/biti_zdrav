@@ -1,0 +1,79 @@
+.team { min-height: 100vh; font-size: 16px; }
+.team .wrap { max-width: 1080px; }
+.team-header, .account, #list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.team-header { padding-block: 24px; border-bottom: 1px solid var(--line); }
+.team .back, .password button, #list button {
+  background: transparent;
+  color: #715323;
+  font-size: 14px;
+  border: 0;
+  padding: 12px 0;
+}
+.team .back:hover, .password button:hover, #list button:hover, .signin-copy a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.team .eyebrow { font-size: 11px; color: #87652d; margin-bottom: 18px; }
+.team h1 { font-size: clamp(42px, 5.3vw, 70px); }
+.team h2 { font-size: clamp(30px, 3.2vw, 42px); letter-spacing: -1px; }
+.team .button { padding: 14px 22px; font-size: 15px; }
+.signin {
+  display: grid;
+  grid-template-columns: 1fr minmax(340px, 44%);
+  gap: 7%;
+  align-items: center;
+  padding-block: clamp(60px, 12vh, 150px);
+}
+.signin-copy p:last-child, #members > p { color: var(--muted); margin: 22px 0 0; }
+.signin-copy p:last-child { max-width: 36ch; }
+#login, .account {
+  padding: clamp(24px, 4vw, 48px);
+  border-top: 3px solid #b6974c;
+  border-radius: 4px;
+}
+#login { background: var(--sage); }
+#login fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+#login legend { padding: 0; margin-bottom: 24px; font: 26px var(--serif); }
+#login label { display: block; margin: 0 0 5px; font-size: 15px; }
+#login input {
+  width: 100%;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  border: 1px solid #9f9078;
+  border-radius: 4px;
+}
+#login input:focus-visible { outline: 3px solid #87652d; outline-offset: 3px; }
+#login #email { margin-bottom: 18px; }
+.password { position: relative; }
+.password button { position: absolute; inset: 0 0 0 auto; padding-inline: 12px; }
+#login #password { padding-right: 80px; }
+#login .button { width: 100%; margin-top: 28px; }
+.team button:disabled { cursor: not-allowed; opacity: .6; }
+#status { color: #704921; margin: 20px 0 0; font-size: 15px; }
+#status:empty { margin: 0; }
+.dashboard { padding-block: clamp(36px, 7vw, 76px); overflow-wrap: anywhere; }
+.account { background: var(--ink); color: var(--paper); margin: 36px 0 48px; }
+.account .eyebrow { color: var(--lime); margin-bottom: 12px; }
+.account #email { margin: 10px 0 0; }
+.account .button { flex-shrink: 0; margin: 0; }
+#list { margin-top: 24px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+#list li { padding-block: 18px; border-bottom: 1px solid var(--line); }
+#list small { display: block; color: var(--muted); font-size: 14px; }
+#list button { padding: 10px 14px; border: 1px solid #a0834c; border-radius: 4px; }
+#retry { margin-top: 24px; }
+@media (max-width: 760px) {
+  .team-header { padding-block: 18px; gap: 10px; }
+  .team .brand-sub { display: none; }
+  .team .brand { font-size: 25px; gap: 8px; }
+  .team .back { font-size: 13px; }
+  .signin { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 40px; }
+  .account, #list li { flex-direction: column; align-items: start; gap: 16px; }
+  .account { margin: 28px 0 36px; }
+}

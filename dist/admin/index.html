@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="bs-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://rnmfvvuujkuoovjewfxy.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Kontrolna tabla | BITI ZDRAV</title>
+<link rel="icon" href="../assets/biti-zdrav-brand.jpg">
+<link rel="stylesheet" href="../style.css?v=4">
+<link rel="stylesheet" href="panel.css">
+<script type="module" src="panel.js"></script>
+</head>
+<body class="team">
+<header class="wrap team-header">
+  <a class="brand" href="../" aria-label="BITI ZDRAV — početna"><img class="brand-logo" src="../assets/biti-zdrav-brand.jpg" width="64" height="64" alt=""><span>biti zdrav<span class="brand-sub">PSIHOTERAPIJA I SAVJETOVALIŠTE</span></span></a>
+  <button class="back" id="logout" hidden>Odjavite se ↗</button>
+</header>
+<main class="wrap dashboard">
+  <p class="eyebrow"><span class="dot"></span> TIM BITI ZDRAV · STAGING</p>
+  <h1>Kontrolna <em>tabla</em></h1>
+  <p role="status" id="status">Provjeravamo pristup…</p>
+  <noscript>Za pristup uključite JavaScript.</noscript>
+  <div id="details" hidden>
+    <section class="account" aria-labelledby="name">
+      <div>
+        <p class="eyebrow" id="role"></p>
+        <h2 id="name"></h2>
+        <p id="email"></p>
+      </div>
+      <a class="button light" href="../" target="_blank" rel="noopener">Otvorite staging <span aria-hidden="true">↗</span></a>
+    </section>
+    <section id="members" hidden>
+      <h2>Članovi tima</h2>
+      <p>Ovdje možete privremeno isključiti ili ponovo omogućiti pristup moderatoru.</p>
+      <ul id="list"></ul>
+    </section>
+  </div>
+  <button class="button" id="retry" hidden>Pokušajte ponovo</button>
+</main>
+</body>
+</html>
