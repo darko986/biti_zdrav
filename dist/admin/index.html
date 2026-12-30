@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://rnmfvvuujkuoovjewfxy.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src https://rnmfvvuujkuoovjewfxy.supabase.co; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css">
-<script type="module" src="panel.js"></script>
+<link rel="stylesheet" href="panel.css?v=2">
+<script type="module" src="panel.js?v=2"></script>
+<link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
 <header class="wrap team-header">
@@ -23,21 +24,117 @@
   <p role="status" id="status">Provjeravamo pristup…</p>
   <noscript>Za pristup uključite JavaScript.</noscript>
   <div id="details" hidden>
-    <section class="account" aria-labelledby="name">
+    <div class="account">
       <div>
         <p class="eyebrow" id="role"></p>
         <h2 id="name"></h2>
         <p id="email"></p>
       </div>
-      <a class="button light" href="../" target="_blank" rel="noopener">Otvorite staging <span aria-hidden="true">↗</span></a>
+      <a class="button light" href="../blog/" target="_blank" rel="noopener">Pogledajte blog <span aria-hidden="true">↗</span></a>
+    </div>
+    <nav id="sections" aria-label="Kontrolna tabla">
+      <button data-view="posts" aria-current="page">Blog</button>
+      <button data-view="members" id="team-tab" hidden>Članovi tima</button>
+      <button data-view="profile">Lozinka</button>
+    </nav>
+
+    <section id="posts">
+      <div class="heading-row">
+        <h2>Članci</h2>
+        <button class="button" id="new">Novi članak <span aria-hidden="true">＋</span></button>
+      </div>
+      <p id="post-status" role="status"></p>
+      <ul id="articles"></ul>
+      <button id="more" class="back" hidden>Prikažite još članaka ↓</button>
     </section>
+
+    <section id="editor" hidden>
+      <button id="close-editor" class="back">← Svi članci</button>
+      <form id="write" method="post">
+        <fieldset>
+          <legend id="editor-title">Novi članak</legend>
+          <label for="title">Naslov</label>
+          <input id="title" maxlength="160" required>
+          <label for="category">Kategorija</label>
+          <input id="category" list="categories" required maxlength="60" placeholder="Odaberite ili upišite kategoriju">
+          <datalist id="categories"><option>Porodica</option><option>Partnerski odnosi</option><option>Adolescenti</option><option>Mentalno zdravlje</option></datalist>
+          <label for="summary">Kratak opis za pregled bloga</label>
+          <textarea id="summary" rows="2" maxlength="360"></textarea>
+          <label for="cover">Naslovna fotografija <small>· neobavezno, do 8 MB</small></label>
+          <input type="file" id="cover" accept="image/jpeg,image/png,image/webp">
+          <div id="photo" hidden>
+            <img id="thumbnail" alt="">
+            <button type="button" class="back" id="remove-photo">Uklonite fotografiju</button>
+            <label for="alt">Opis fotografije za čitače ekrana</label>
+            <input id="alt" maxlength="160">
+          </div>
+          <p id="image-status" role="status"></p>
+          <label id="body-label">Tekst članka</label>
+          <div class="toolbar" role="group" aria-label="Oblikovanje teksta">
+            <button type="button" data-cmd="formatBlock" data-value="p">Pasus</button>
+            <button type="button" data-cmd="formatBlock" data-value="h2">Podnaslov</button>
+            <button type="button" data-cmd="bold" aria-label="Podebljano"><b>B</b></button>
+            <button type="button" data-cmd="italic" aria-label="Kurziv"><i>I</i></button>
+            <button type="button" data-cmd="insertUnorderedList">• Lista</button>
+            <button type="button" data-cmd="insertOrderedList">1. Lista</button>
+            <button type="button" data-cmd="createLink">Link</button>
+            <button type="button" data-cmd="unlink">Ukloni link</button>
+            <button type="button" data-cmd="undo" aria-label="Poništi">↶</button>
+            <button type="button" data-cmd="redo" aria-label="Ponovi">↷</button>
+          </div>
+          <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label" class="prose"></div>
+          <p class="hint">Ne unosite lične podatke klijenata. Promjene sačuvajte prije napuštanja stranice.</p>
+          <div class="actions">
+            <button type="button" class="back" id="preview">Pregled članka ↗</button>
+            <button class="secondary" value="draft">Sačuvajte nacrt</button>
+            <button class="button" id="submit-post" value="review">Pošaljite na pregled</button>
+            <button class="button" id="publish" value="publish" hidden>Objavite na stagingu</button>
+          </div>
+          <p role="status" id="save-status"></p>
+        </fieldset>
+      </form>
+    </section>
+
     <section id="members" hidden>
-      <h2>Članovi tima</h2>
-      <p>Ovdje možete privremeno isključiti ili ponovo omogućiti pristup moderatoru.</p>
+      <div class="heading-row">
+        <h2>Članovi tima</h2>
+        <button class="button" id="add">Dodajte moderatora <span aria-hidden="true">＋</span></button>
+      </div>
+      <form id="moderator" method="post" hidden>
+        <fieldset>
+          <legend>Novi moderator</legend>
+          <label for="display-name">Ime i prezime</label>
+          <input id="display-name" autocomplete="off" maxlength="80" required>
+          <label for="member-email">Email adresa</label>
+          <input type="email" id="member-email" autocomplete="off" maxlength="254" required>
+          <label for="initial">Početna lozinka · najmanje 12 znakova</label>
+          <input type="password" id="initial" autocomplete="new-password" minlength="12" maxlength="72" required>
+          <p class="hint">Provjerite adresu prije dodavanja. Nalog se odmah aktivira, bez slanja emaila. Početnu lozinku podijelite sigurnim putem i zamolite moderatora da je promijeni nakon prijave.</p>
+          <div class="actions"><button class="button">Kreirajte nalog</button><button class="back" type="reset">Odustanite</button></div>
+        </fieldset>
+      </form>
+      <p id="team-status" role="status"></p>
       <ul id="list"></ul>
+    </section>
+    <section id="profile" hidden>
+      <form id="password-change" method="post">
+        <fieldset>
+          <legend>Promjena lozinke</legend>
+          <label for="new-password">Nova lozinka · najmanje 12 znakova</label>
+          <input type="password" id="new-password" autocomplete="new-password" minlength="12" maxlength="72" required>
+          <label for="repeat">Ponovite lozinku</label>
+          <input type="password" id="repeat" autocomplete="new-password" minlength="12" maxlength="72" required>
+          <button class="button">Promijenite lozinku</button>
+        </fieldset>
+      </form>
+      <p id="pw-status" role="status"></p>
     </section>
   </div>
   <button class="button" id="retry" hidden>Pokušajte ponovo</button>
 </main>
+<dialog id="preview-dialog" aria-labelledby="preview-heading">
+  <form method="dialog"><button class="back">← Nazad na uređivanje</button></form>
+  <article id="sample"></article>
+</dialog>
 </body>
 </html>

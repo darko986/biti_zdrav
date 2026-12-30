@@ -25,3 +25,4 @@ __pycache__/
 *.zip
 
 # dist/ contains the actual website source and must stay tracked.
+supabase/.temp/

@@ -18,12 +18,15 @@ export async function request(path, { method = 'GET', data, access = token() } =
   const headers = { apikey: publishableKey };
   if (access) headers.Authorization = 'Bearer ' + access;
   if (data) headers['Content-Type'] = 'application/json';
-  if (method === 'PATCH') headers.Prefer = 'return=representation';
+  if (path.startsWith('/rest/v1/') && method !== 'GET') headers.Prefer = 'return=representation';
   const response = await fetch(projectUrl + path, {
     method, headers, body: JSON.stringify(data), cache: 'no-store',
     redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) throw Object.assign(new Error('Zahtjev nije uspio.'), { status: response.status });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw Object.assign(new Error('Zahtjev nije uspio.'), { status: response.status, code: payload.code });
+  }
   if (response.status !== 204) return response.json();
 }
 

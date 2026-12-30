@@ -3,8 +3,8 @@
 Stranice `dist/login/` i `dist/admin/` rade lokalno i pod
 `https://darko986.github.io/biti_zdrav_staging/`. Javni sajt ostaje statički.
 GitHub Pages isporučuje javni HTML, a podatke tima štiti PostgreSQL.
-Prva faza pokriva prijavu, pregled vlastitog profila, odjavu i upravljanje
-pristupom moderatora. Uređivanje tekstova i objava dolaze kasnije.
+Panel podržava prijavu, upravljanje moderatorima, uređivanje bloga i objavu
+na stagingu. Produkcijski sajt i baza se ne koriste.
 
 ## Podešavanje zasebnog Supabase projekta
 
@@ -47,7 +47,7 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 
 - Bez sesije otvaranje `admin/` vodi na `login/`. Nalog bez aktivnog članstva nema pristup panelu.
 - Administrator vidi tim i može promijeniti samo status pristupa moderatora.
-  Dodjela uloga ostaje u SQL Editoru. Isključenje ne briše Auth nalog.
+  Administratora dodaje vlasnik baze. Isključenje ne briše Auth nalog.
 - U drugom pregledniku provjerite da moderator vidi samo svoj profil. Isključite
   mu pristup, vratite se na karticu moderatora i provjerite da ponovni upit
   više ne vraća profil. Omogućite pristup pa se prijavite ponovo.
@@ -58,3 +58,33 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 - [SQL test](tests/team.sql) pokreće se samo u praznoj, privremenoj lokalnoj
   PostgreSQL bazi. Test pravi lokalne zamjene za Supabase Auth.
   Ne pokrećite ga u Supabase projektu.
+
+## Moderatori i blog
+
+Nakon prve migracije i kreiranja administratora primjenjuje se
+[migracija bloga](migrations/20261230201745_blog.sql). Funkcija
+[create-moderator](functions/create-moderator/index.ts) radi samo na staging
+projektu. Koristi Supabase Auth za provjeru korisničkog tokena i provjerava
+aktivnu admin ulogu u bazi prije poziva Admin API-ja. Provjera JWT-a na
+gatewayu je isključena jer funkcija provjerava korisnika direktno kod Auth servisa.
+Privilegovani ključ dostupan je samo u serverskom okruženju. Kreiranje Auth
+naloga i upis moderatora preko okidača čine jednu transakciju.
+
+- U odjeljku **Članovi tima** administrator može kreirati novog moderatora.
+  Koristite prethodno provjerenu email adresu. Nalog je odmah potvrđen.
+  Nema automatskog slanja emaila. Početnu lozinku predajte sigurnim putem.
+  Moderator je može promijeniti na kartici **Lozinka**.
+- U odjeljku **Blog** autor unosi naslov, kategoriju, opis i tekst.
+  Naslovna fotografija se smanjuje u pregledniku i čuva uz članak kao JPEG
+  do 480 000 znakova u obliku data URL-a. Nema javnog spremišta za nacrte.
+- `bz_posts` sadrži privatne radne verzije. Moderator vidi i mijenja svoje,
+  a admin sve. Slanje na pregled označava članak u listi administratora.
+  Promjene treba ručno sačuvati prije isteka prijave.
+- Admin pregleda tekst, zatim bira **Objavite na stagingu**. Funkcija
+  `bz_publish` provjerava verziju i kopira je u `bz_blog`. Ovu tabelu može
+  čitati svako. Izmjena nacrta ne mijenja raniju javnu verziju. Povlačenjem se
+  uklanja javna kopija i zadržava radna verzija. Samo admin može obrisati
+  radnu verziju, i to tek nakon povlačenja.
+- [Test prava pristupa](tests/blog.sql) uključuje i test tima. Pokrenite ga
+  samo u praznoj lokalnoj testnoj bazi naredbom
+  `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/blog.sql`.
