@@ -39,7 +39,7 @@ async function load() {
       params.set('offset', feed.childElementCount);
       params.set('limit',pageSize + 1);
     }
-    const response = await fetch(projectUrl + '/rest/v1/bz_blog?' + params, {
+    const response = await fetch(projectUrl + '/rest/v1/blog_posts?' + params, {
       headers: { apikey: publishableKey }, cache: 'no-store', signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error();

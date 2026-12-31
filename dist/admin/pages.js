@@ -10,8 +10,8 @@ const status = $('page-status');
 const result = $('page-result');
 const filter = $('changed-only');
 const retry = $('reload-page');
-const drafts = '/rest/v1/bz_page_drafts';
-const content = '/rest/v1/bz_page_content';
+const drafts = '/rest/v1/page_drafts';
+const content = '/rest/v1/page_content';
 const options = new Map();
 let section = 'home', admin = false, ticket = 0;
 let draft, published, rows = [], busy = false;
@@ -230,7 +230,7 @@ form.addEventListener('submit', async event => {
       updateState();
     }
     if (mode === 'publish') {
-      const ok = await request('/rest/v1/rpc/bz_publish_page',{method:'POST',
+      const ok = await request('/rest/v1/rpc/publish_page_content',{method:'POST',
         data:{section_key:section,expected_revision:draft.revision}});
       if (id !== ticket) return;
       if (!ok) return conflicts();

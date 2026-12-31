@@ -27,7 +27,7 @@ export async function handle(req: Request): Promise<Response> {
     if (!auth.ok) return reply(401);
     const { id } = await auth.json();
     if (!id) return reply(401);
-    const team = await fetch(url + '/rest/v1/bz_team?select=role,active&user_id=eq.' + encodeURIComponent(id), client);
+    const team = await fetch(url + '/rest/v1/team_members?select=role,active&user_id=eq.' + encodeURIComponent(id), client);
     if (!team.ok) return reply(403);
     const [me] = await team.json();
     if (!me?.active || me.role !== 'admin') return reply(403);

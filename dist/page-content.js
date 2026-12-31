@@ -25,7 +25,7 @@ async function loadContent() {
   const sections = [...new Set(fields.map(field => field.group))];
   if (!sections.length) return;
   const params = new URLSearchParams({ select:'section,changes', section:'in.(' + sections.join(',') + ')' });
-  const response = await fetch(projectUrl + '/rest/v1/bz_page_content?' + params, {
+  const response = await fetch(projectUrl + '/rest/v1/page_content?' + params, {
     headers:{apikey:publishableKey}, cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(8000)
   });
   if (!response.ok) return;

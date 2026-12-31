@@ -10,8 +10,8 @@ const message = byId('save-status');
 const list = byId('articles');
 const more = byId('more');
 const info = byId('post-status');
-const posts = '/rest/v1/bz_posts';
-const blog = '/rest/v1/bz_blog';
+const posts = '/rest/v1/blog_drafts';
+const blog = '/rest/v1/blog_posts';
 const pageSize = 20;
 let current, admin, cover, dirty = false, uploading = false, busy = false;
 let batch = 0;
@@ -70,7 +70,7 @@ function versionFilter(post) {
 
 function postRow(post) {
   const row = element('li');
-  const published = post.bz_blog;
+  const published = post.blog_posts;
   const upToDate = published?.revision === post.updated_at;
   const state = upToDate ? 'Objavljeno' : post.state === 'review' ? 'Na pregledu' : 'Nacrt';
   const title = element('div');
@@ -102,7 +102,7 @@ export async function showPosts(isAdmin, notice = '', append = false) {
   info.textContent = 'Učitavamo članke…';
   more.hidden = true;
   try {
-    const rows = await request(posts + '?select=id,title,category,updated_at,state,bz_blog(revision)' +
+    const rows = await request(posts + '?select=id,title,category,updated_at,state,blog_posts(revision)' +
       '&order=updated_at.desc,id&limit=' + (pageSize + 1) + '&offset=' + list.childElementCount);
     if (batch !== ticket) return;
     list.append(...rows.slice(0,pageSize).map(postRow));
@@ -252,7 +252,7 @@ form.addEventListener('submit', async event => {
     dirty = false;
     byId('editor-title').textContent = 'Uređivanje članka';
     if (mode === 'publish') {
-      const published = await request('/rest/v1/rpc/bz_publish', { method:'POST',
+      const published = await request('/rest/v1/rpc/publish_blog_post', { method:'POST',
         data:{post_id:saved.id,expected_version:saved.updated_at} });
       if (!published) return message.textContent = 'Verzija je promijenjena. Ponovo otvorite članak prije objave.';
       message.replaceChildren('Članak je objavljen. ', linkFor(saved));

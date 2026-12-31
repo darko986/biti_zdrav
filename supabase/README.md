@@ -14,7 +14,10 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
    isključite javnu registraciju (**Allow new users to sign up**) i anonimnu prijavu.
    Pod **URL Configuration** postavite Site URL na
    `https://darko986.github.io/biti_zdrav_staging/login/`.
-3. U SQL Editoru staging projekta jednom pokrenite [20261230144938_bz_team.sql](migrations/20261230144938_bz_team.sql).
+3. Na novoj bazi primijenite sve [migracije](migrations/) po redoslijedu oznaka
+   vremena prije dodavanja tima. Posljednja [migracija naziva](migrations/20261231090428_align_content_names.sql)
+   radi i kada su tabele već ručno preimenovane. Na postojećoj bazi primijenite
+   samo migracije koje nedostaju. Ne pokrećite ponovo prethodne skripte.
    Ostavite `public` dostupan preko Data API-ja. Ne izlažite šemu `bz_private`.
 4. U **Authentication → Users** napravite zasebne naloge za članove tima.
    Moderator ne treba pristup Supabase konzoli niti GitHub repozitorijumu.
@@ -25,10 +28,10 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
    Pokrenite samo redove za naloge koje ste napravili.
 
 ```sql
-insert into public.bz_team (user_id, display_name, role)
+insert into public.team_members (user_id, display_name, role)
 values ('UUID_ADMINA', 'Darko', 'admin');
 
-insert into public.bz_team (user_id, display_name, role)
+insert into public.team_members (user_id, display_name, role)
 values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 ```
 
@@ -42,6 +45,18 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 7. Lokalno pokrenite `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`
    i otvorite [prijavu](http://127.0.0.1:4173/login/). Nakon objave na stagingu
    provjerite i [staging prijavu](https://darko986.github.io/biti_zdrav_staging/login/).
+
+## Nazivi i objava izmjena
+
+- U šemi `public` nalaze se `team_members`, `blog_drafts`, `blog_posts`,
+  `page_drafts` i `page_content`. Admin panel poziva `publish_blog_post` i
+  `publish_page_content`. Obje funkcije provjeravaju administratorsku ulogu.
+- U šemi `bz_private` su `is_admin`, `register_moderator`, `update_blog_timestamp`,
+  `update_page_revision` i `check_page_revision`. Okidač `bz_new_moderator` na
+  `auth.users` i postojeća polja u Auth metapodacima ostaju nepromijenjeni.
+- Nakon migracije ažurirajte funkciju `create-moderator` na istom staging projektu
+  i objavite odgovarajući `dist/` s grane `dev_001`. GitHub Pages ne primjenjuje
+  SQL migracije niti objavljuje Supabase funkcije.
 
 ## Provjera pristupa
 
@@ -61,8 +76,7 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 
 ## Moderatori i blog
 
-Nakon prve migracije i kreiranja administratora primjenjuje se
-[migracija bloga](migrations/20261230201745_blog.sql). Funkcija
+Funkcija
 [create-moderator](functions/create-moderator/index.ts) radi samo na staging
 projektu. Koristi Supabase Auth za provjeru korisničkog tokena i provjerava
 aktivnu admin ulogu u bazi prije poziva Admin API-ja. Provjera JWT-a na
@@ -77,11 +91,11 @@ naloga i upis moderatora preko okidača čine jednu transakciju.
 - U odjeljku **Blog** autor unosi naslov, kategoriju, opis i tekst.
   Naslovna fotografija se smanjuje u pregledniku i čuva uz članak kao JPEG
   do 480 000 znakova u obliku data URL-a. Nema javnog spremišta za nacrte.
-- `bz_posts` sadrži privatne radne verzije. Moderator vidi i mijenja svoje,
+- `blog_drafts` sadrži privatne radne verzije. Moderator vidi i mijenja svoje,
   a admin sve. Slanje na pregled označava članak u listi administratora.
   Promjene treba ručno sačuvati prije isteka prijave.
 - Admin pregleda tekst, zatim bira **Objavite na stagingu**. Funkcija
-  `bz_publish` provjerava verziju i kopira je u `bz_blog`. Ovu tabelu može
+  `publish_blog_post` provjerava verziju i kopira je u `blog_posts`. Ovu tabelu može
   čitati svako. Izmjena nacrta ne mijenja raniju javnu verziju. Povlačenjem se
   uklanja javna kopija i zadržava radna verzija. Samo admin može obrisati
   radnu verziju, i to tek nakon povlačenja.
@@ -95,13 +109,13 @@ naloga i upis moderatora preko okidača čine jednu transakciju.
 U panelu izaberite **Tekstovi sajta**, a zatim odjeljak početne stranice, uslugu
 ili temu. Uređujte latinicom. Podržan je običan tekst, a oznake ostaju u HTML-u.
 
-- Svaki odjeljak ima jedan zajednički nacrt u `bz_page_drafts`. Aktivni članovi
+- Svaki odjeljak ima jedan zajednički nacrt u `page_drafts`. Aktivni članovi
   tima mogu ga čitati i uređivati. **Pošaljite na pregled** označava odjeljak
   u izborniku. Čuvanje je ručno. U slučaju sukoba verzija kopirajte svoje
   izmjene prije ponovnog učitavanja.
 - **Samo izmjene** prikazuje polja koja se razlikuju od staginga. Admin može
-  odbaciti nacrt ili objaviti cijeli odjeljak. Funkcija `bz_publish_page`
-  provjerava reviziju i u istoj transakciji prenosi tekst u `bz_page_content`
+  odbaciti nacrt ili objaviti cijeli odjeljak. Funkcija `publish_page_content`
+  provjerava reviziju i u istoj transakciji prenosi tekst u `page_content`
   i uklanja radnu kopiju. Samo odobreni tekst je javno dostupan.
 - Objavljena promjena je vidljiva nakon osvježavanja staginga. Izvorni HTML
   ostaje rezerva bez JavaScripta ili u slučaju greške API-ja. Za povratak na

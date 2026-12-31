@@ -1,6 +1,6 @@
 import { ready, token, remaining, request, signOut } from './auth.js?v=2';
-import { showPosts, canLeave, resetEditor } from './editor.js';
-import { openPages, closePages, canLeavePages } from './pages.js';
+import { showPosts, canLeave, resetEditor } from './editor.js?v=4';
+import { openPages, closePages, canLeavePages } from './pages.js?v=4';
 import { element } from '../blog/render.js';
 
 const byId = id => document.getElementById(id);
@@ -12,7 +12,7 @@ const moderator = byId('moderator');
 const password = byId('password-change');
 const teamStatus = byId('team-status');
 const roles = { admin: 'Administrator', moderator: 'Moderator' };
-const team = '/rest/v1/bz_team';
+const team = '/rest/v1/team_members';
 let signingOut = false;
 let admin = false;
 let loading = false;
