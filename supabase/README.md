@@ -19,8 +19,9 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
    radi i kada su tabele već ručno preimenovane. Nakon nje slijedi
    [migracija profila](migrations/20261231093353_team_profiles.sql),
    [uloge i brisanje naloga](migrations/20261231095231_team_roles_and_removal.sql),
-   [promjena uloge](migrations/20261231100356_change_member_role.sql)
-   i [objava za moderatore](migrations/20261231105542_moderator_publishing.sql).
+   [promjena uloge](migrations/20261231100356_change_member_role.sql),
+   [objava za moderatore](migrations/20261231105542_moderator_publishing.sql)
+   i [odvojene kartice usluga](migrations/20261231110946_service_card_sections.sql).
    Na postojećoj bazi primijenite
    samo migracije koje nedostaju. Ne pokrećite ponovo prethodne skripte.
    Ostavite `public` dostupan preko Data API-ja. Ne izlažite šemu `bz_private`.
@@ -171,6 +172,17 @@ Pri objavi uključite i `handler.ts` uz `index.ts`.
 U panelu izaberite **Tekstovi sajta**, a zatim odjeljak početne stranice, uslugu
 ili temu. Uređujte latinicom. Podržan je običan tekst, a oznake ostaju u HTML-u.
 
+- Za sedam kartica na početnoj stranici otvorite **Kartice usluga** ili
+  **Usluge na početnoj**. Izaberite karticu, izmijenite tekst i provjerite
+  **Pregled kartice**. Pregled prikazuje i nesačuvani tekst. Otvorite detalje
+  klikom na njihov naslov. Izmijenjeni detalji otvaraju se automatski.
+  Prozor za potvrdu objave takođe prikazuje odabranu karticu.
+- Svaka kartica ima odvojen nacrt i reviziju (`support-01` do `support-07`).
+  **Naslov i uvod** uređuje samo uvod odjeljka (`support`). Tekst zasebne
+  stranice usluge uređuje se kroz **Stranice usluga**. Oznake `data-card`
+  u HTML-u povezuju kartice sa zapisima u bazi. Ne mijenjajte ove oznake.
+  Ako baza već sadrži starije zajedničke promjene kartica u `support`,
+  migracija zaustavlja primjenu dok se ti podaci ne razdvoje.
 - Svaki odjeljak ima jedan zajednički nacrt u `page_drafts`. Aktivni administratori
   i moderatori mogu ga čitati i uređivati. Oznaka **Spremno za objavu** vidi se
   u izborniku odjeljaka. Čuvanje je ručno. U slučaju sukoba verzija kopirajte svoje

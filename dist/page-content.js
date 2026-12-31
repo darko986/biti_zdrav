@@ -1,6 +1,6 @@
 import { ready } from './admin/auth.js';
 import { projectUrl, publishableKey } from './admin/config.js';
-import { fieldsOf } from './page-fields.js';
+import { fieldsOf } from './page-fields.js?v=9';
 
 function syncFaq() {
   const script = document.querySelector('script[type="application/ld+json"]');

@@ -17,7 +17,9 @@ export const groups = {
 export function fieldsOf(root, section) {
   const fields = [];
   for (const block of root.querySelectorAll('[data-copy]')) {
-    const [group, id] = block.dataset.copy.split('.');
+    const [sectionName, id] = block.dataset.copy.split('.');
+    // A card has its own revision, while text keys stay stable within its markup.
+    const group = block.closest('[data-card]')?.dataset.card || sectionName;
     if (section && group !== section) continue;
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     let part = 0;

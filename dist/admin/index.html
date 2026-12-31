@@ -9,8 +9,8 @@
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css?v=8">
-<script type="module" src="panel.js?v=8"></script>
+<link rel="stylesheet" href="panel.css?v=9">
+<script type="module" src="panel.js?v=9"></script>
 <link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
@@ -116,16 +116,32 @@
         <h2>Tekstovi sajta</h2>
         <a class="back" id="open-page" href="../" target="_blank" rel="noopener">Pogledajte staging ↗</a>
       </div>
-      <p class="hint">Moderatori i administratori dijele jedan nacrt po odjeljku. Objavom se na staging prenose sve izmjene tog odjeljka.</p>
-      <label for="page-select">Stranica ili odjeljak</label>
+      <div class="heading-row page-choice">
+        <label for="page-select">Stranica ili odjeljak</label>
+        <button class="back" id="show-cards" type="button">Kartice usluga →</button>
+      </div>
       <select id="page-select"></select>
+      <p class="hint" id="section-hint">Moderatori i administratori dijele jedan nacrt po odjeljku. Objavom se na staging prenose sve izmjene tog odjeljka.</p>
+      <section id="card-library" aria-labelledby="library-title" hidden>
+        <div class="heading-row">
+          <h3 id="library-title" tabindex="-1">Kartice usluga</h3>
+          <button class="back" id="edit-intro" type="button">Naslov i uvod</button>
+        </div>
+        <p class="hint">Odaberite karticu. Svaka ima svoj nacrt i objavljuje se zasebno.</p>
+        <div id="service-list"></div>
+      </section>
+      <div id="card-header" hidden>
+        <button class="back" id="all-cards" type="button">← Sve kartice</button>
+        <h3 id="card-name" tabindex="-1"></h3>
+      </div>
       <p id="page-status" role="status"></p>
       <button id="reload-page" class="secondary" hidden>Učitajte ponovo</button>
       <form id="page-form" method="post" hidden>
         <fieldset>
-          <div class="heading-row">
+          <div class="heading-row" id="page-tools">
             <p id="page-state" class="badge"></p>
             <label class="filter"><input type="checkbox" id="changed-only"> Samo izmjene</label>
+            <button type="button" class="secondary" id="card-preview" hidden>Pregled kartice</button>
           </div>
           <div id="page-fields"></div>
           <p id="no-changes" hidden>Tekst se podudara s onim na stagingu.</p>
@@ -216,6 +232,7 @@
     <h2 id="publication-title">Želite li sada objaviti na stagingu?</h2>
     <p><strong id="publication-name"></strong></p>
     <p id="publication-help"></p>
+    <div id="publication-preview" hidden></div>
     <div class="actions">
       <button class="secondary" value="later" autofocus>Ostavite za kasnije</button>
       <button class="button" value="publish">Objavite na stagingu</button>

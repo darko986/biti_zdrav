@@ -21,4 +21,5 @@ begin;
 \ir ../migrations/20261231095231_team_roles_and_removal.sql
 \ir ../migrations/20261231100356_change_member_role.sql
 \ir ../migrations/20261231105542_moderator_publishing.sql
+\ir ../migrations/20261231110946_service_card_sections.sql
 commit;

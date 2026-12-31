@@ -1,6 +1,6 @@
 import { request } from './auth.js?v=2';
 import { element, cleanBody, safeLink, renderPost } from '../blog/render.js';
-import { confirmPublication } from './publication.js?v=8';
+import { confirmPublication } from './publication.js?v=9';
 
 const byId = id => document.getElementById(id);
 const form = byId('write');

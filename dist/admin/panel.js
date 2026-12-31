@@ -1,6 +1,6 @@
 import { ready, token, remaining, request, signOut } from './auth.js?v=2';
-import { showPosts, canLeave, resetEditor } from './editor.js?v=8';
-import { openPages, closePages, canLeavePages } from './pages.js?v=8';
+import { showPosts, canLeave, resetEditor } from './editor.js?v=9';
+import { openPages, closePages, canLeavePages } from './pages.js?v=9';
 import { showReading, closeReading } from './reading.js?v=8';
 import { element } from '../blog/render.js';
 

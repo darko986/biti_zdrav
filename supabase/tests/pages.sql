@@ -76,12 +76,39 @@ begin
   if exists(select from public.page_drafts) or public.publish_page_content('faq',ready)
     then raise exception 'Section revision was not consumed exactly once'; end if;
 end $$;
+-- Saving or publishing one service card must not affect the intro or a sibling.
+insert into public.page_drafts(section,changes,state) values
+  ('support','{"1.1":"Uvod"}','draft'),
+  ('support-01','{"3.1":"Prva kartica"}','review'),
+  ('support-02','{"7.1":"Druga kartica"}','draft'),
+  ('support-07','{"47.2":"Program"}','review');
+do $$
+declare first_id uuid; second_id uuid;
+begin
+  select revision into first_id from public.page_drafts where section='support-01';
+  select revision into second_id from public.page_drafts where section='support-02';
+  if public.publish_page_content('support-07',first_id) then raise exception 'Cross-card publication'; end if;
+  if not public.publish_page_content('support-01',first_id) then raise exception 'Card publication failed'; end if;
+  if (select changes->>'3.1' from public.page_content where section='support-01') is distinct from 'Prva kartica'
+     or exists(select from public.page_content where section in ('support','support-02','support-07'))
+     or (select count(*) from public.page_drafts where section like 'support%') <> 3
+     or (select revision from public.page_drafts where section='support-02') is distinct from second_id
+    then raise exception 'Card publication affected another draft'; end if;
+  begin
+    update public.page_drafts set changes='{"3.1":"Mixed"}' where section='support';
+    raise exception 'Legacy mixed draft allowed';
+  exception when check_violation then null; end;
+  begin
+    insert into public.page_drafts(section,changes,state) values ('support-08','{}','draft');
+    raise exception 'Unknown card allowed';
+  exception when check_violation then null; end;
+end $$;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
 update public.team_members set active=false where role='moderator';
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
 do $$
 begin
-  if (select changes from public.page_content) is distinct from '{}'::jsonb then raise exception 'Restore failed'; end if;
+  if (select changes from public.page_content where section='faq') is distinct from '{}'::jsonb then raise exception 'Restore failed'; end if;
   begin
     perform public.publish_page_content('faq',gen_random_uuid());
     raise exception 'Disabled moderator can publish';
