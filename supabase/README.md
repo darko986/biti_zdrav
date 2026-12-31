@@ -15,8 +15,9 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
    Pod **URL Configuration** postavite Site URL na
    `https://darko986.github.io/biti_zdrav_staging/login/`.
 3. Na novoj bazi primijenite sve [migracije](migrations/) po redoslijedu oznaka
-   vremena prije dodavanja tima. Posljednja [migracija naziva](migrations/20261231090428_align_content_names.sql)
-   radi i kada su tabele već ručno preimenovane. Na postojećoj bazi primijenite
+   vremena prije dodavanja tima. [Migracija naziva](migrations/20261231090428_align_content_names.sql)
+   radi i kada su tabele već ručno preimenovane. Nakon nje slijedi
+   [migracija profila](migrations/20261231093353_team_profiles.sql). Na postojećoj bazi primijenite
    samo migracije koje nedostaju. Ne pokrećite ponovo prethodne skripte.
    Ostavite `public` dostupan preko Data API-ja. Ne izlažite šemu `bz_private`.
 4. U **Authentication → Users** napravite zasebne naloge za članove tima.
@@ -74,6 +75,29 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
   PostgreSQL bazi. Test pravi lokalne zamjene za Supabase Auth.
   Ne pokrećite ga u Supabase projektu.
 
+## Prijava i lični podaci
+
+1. Kao administrator otvorite **Članovi tima → Dodajte moderatora**. Unesite
+   ime i prezime, jedinstvenu email adresu i početnu lozinku od najmanje 12
+   znakova. Provjerite adresu prije nego što izaberete **Kreirajte nalog**.
+2. Nalog je odmah aktivan. Pozivnica se ne šalje automatski. Moderatoru
+   dostavite [link za prijavu](https://darko986.github.io/biti_zdrav_staging/login/)
+   i odvojenim sigurnim putem početnu lozinku. Pri prvoj prijavi preporučite
+   promjenu lozinke na kartici **Lozinka**.
+3. Na kartici **Moj profil** svaki aktivan član može urediti svoje ime,
+   prezime, broj telefona i adresu. Ime i prezime se pri prvom otvaranju
+   predlažu na osnovu postojećeg imena. Provjerite ih prije čuvanja.
+   Telefon i adresa su neobavezni. Ostavite ih prazne za uklanjanje.
+   Na stagingu koristite samo probne podatke.
+4. Kontakt vide vlasnik profila i administrator. Administrator može otvoriti
+   **Članovi tima → Kontakt podaci** kada je član unio telefon ili adresu.
+   Izmjene tuđeg profila su zabranjene čak i administratoru.
+
+U `team_members` se čuvaju `first_name`, `last_name`, `phone` i `address`.
+Okidač `prepare_member_profile` provjerava vlasništvo i usklađuje `display_name`.
+Email za prijavu ostaje u `auth.users`. Okidač `protect_member_email` za članove
+tima odbija promjenu emaila i pokretanje postupka za promjenu adrese.
+
 ## Moderatori i blog
 
 Funkcija
@@ -84,10 +108,6 @@ gatewayu je isključena jer funkcija provjerava korisnika direktno kod Auth serv
 Privilegovani ključ dostupan je samo u serverskom okruženju. Kreiranje Auth
 naloga i upis moderatora preko okidača čine jednu transakciju.
 
-- U odjeljku **Članovi tima** administrator može kreirati novog moderatora.
-  Koristite prethodno provjerenu email adresu. Nalog je odmah potvrđen.
-  Nema automatskog slanja emaila. Početnu lozinku predajte sigurnim putem.
-  Moderator je može promijeniti na kartici **Lozinka**.
 - U odjeljku **Blog** autor unosi naslov, kategoriju, opis i tekst.
   Naslovna fotografija se smanjuje u pregledniku i čuva uz članak kao JPEG
   do 480 000 znakova u obliku data URL-a. Nema javnog spremišta za nacrte.

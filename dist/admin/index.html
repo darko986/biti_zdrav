@@ -9,8 +9,8 @@
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css?v=3">
-<script type="module" src="panel.js?v=4"></script>
+<link rel="stylesheet" href="panel.css?v=5">
+<script type="module" src="panel.js?v=5"></script>
 <link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
@@ -36,7 +36,8 @@
       <button data-view="posts" aria-current="page">Blog</button>
       <button data-view="pages">Tekstovi sajta</button>
       <button data-view="members" id="team-tab" hidden>Članovi tima</button>
-      <button data-view="profile">Lozinka</button>
+      <button data-view="profile">Moj profil</button>
+      <button data-view="security">Lozinka</button>
     </nav>
 
     <section id="posts">
@@ -139,14 +140,42 @@
           <input type="email" id="member-email" autocomplete="off" maxlength="254" required>
           <label for="initial">Početna lozinka · najmanje 12 znakova</label>
           <input type="password" id="initial" autocomplete="new-password" minlength="12" maxlength="72" required>
-          <p class="hint">Provjerite adresu prije dodavanja. Nalog se odmah aktivira, bez slanja emaila. Početnu lozinku podijelite sigurnim putem i zamolite moderatora da je promijeni nakon prijave.</p>
+          <p class="hint">Provjerite email adresu jer je korisnik kasnije ne može promijeniti. Nalog je odmah aktivan. Pozivnica se ne šalje automatski.</p>
           <div class="actions"><button class="button">Kreirajte nalog</button><button class="back" type="reset">Odustanite</button></div>
         </fieldset>
       </form>
       <p id="team-status" role="status"></p>
+      <p id="login-help" class="hint" hidden>Pošaljite moderatoru <a href="../login/" target="_blank" rel="noopener">link za prijavu</a>. Početnu lozinku predajte odvojeno, sigurnim putem. Nakon prijave moderator je može promijeniti na kartici „Lozinka“ i dopuniti podatke na kartici „Moj profil“.</p>
       <ul id="list"></ul>
     </section>
     <section id="profile" hidden>
+      <form id="profile-form" method="post">
+        <fieldset>
+          <legend>Lični podaci</legend>
+          <div class="profile-names">
+            <div>
+              <label for="first-name">Ime</label>
+              <input id="first-name" autocomplete="given-name" maxlength="78" required>
+            </div>
+            <div>
+              <label for="last-name">Prezime</label>
+              <input id="last-name" autocomplete="family-name" maxlength="78" required>
+            </div>
+          </div>
+          <label for="profile-email">Email za prijavu</label>
+          <input id="profile-email" type="email" readonly aria-describedby="email-hint">
+          <p class="hint" id="email-hint">Email adresa se ne može promijeniti.</p>
+          <label for="profile-phone">Broj telefona <span class="hint">· neobavezno</span></label>
+          <input id="profile-phone" type="tel" autocomplete="tel" maxlength="32" aria-describedby="contact-hint">
+          <label for="profile-address">Adresa <span class="hint">· neobavezno</span></label>
+          <input id="profile-address" autocomplete="street-address" maxlength="200" aria-describedby="contact-hint">
+          <p class="hint" id="contact-hint">Telefon i adresu vidite samo vi i administrator. Za testiranje koristite izmišljene podatke.</p>
+          <button class="button" type="submit">Sačuvajte izmjene</button>
+          <p id="profile-status" role="status"></p>
+        </fieldset>
+      </form>
+    </section>
+    <section id="security" hidden>
       <form id="password-change" method="post">
         <fieldset>
           <legend>Promjena lozinke</legend>
