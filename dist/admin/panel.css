@@ -164,3 +164,32 @@
   #pages .heading-row { gap:6px; }
   #page-form .actions > button { width:100%; justify-content:center; }
 }
+
+/* Čitanje i upravljanje članstvom */
+#member-role, #remove-confirm {
+  width:100%; border:1px solid #a69980; border-radius:4px;
+  background:#fffdf9; color:var(--ink); padding:12px; font:inherit;
+}
+#member-role:focus-visible, #remove-confirm:focus-visible { outline:3px solid #87652d; outline-offset:2px; }
+#role-help, #reading .hint { margin:12px 0 0; }
+.reading-filter { display:flex; flex-wrap:wrap; border:1px solid #a0834c; border-radius:5px; overflow:hidden; }
+.reading-filter button { flex:1 0 auto; padding:10px 15px; border:0; background:transparent; font:inherit; color:var(--ink); }
+.reading-filter button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+.reading-filter button:focus-visible { outline:3px solid #b6974c; outline-offset:-4px; }
+#reading-list { margin-top:24px; list-style:none; padding:0; }
+#reading-list li { display:flex; align-items:center; justify-content:space-between; gap:20px; border-top:1px solid var(--line); padding-block:22px; }
+#reading-list h3 { font:28px/1.2 var(--serif); margin:4px 0; }
+#reading-list p { margin:8px 0 0; max-width:62ch; color:var(--muted); }
+#list .actions { flex-shrink:0; }
+#list .remove { color:#8b3729; border-color:#b47769; }
+#remove-member { overflow-wrap:anywhere; }
+#remove-member p { margin:12px 0; font-size:16px; }
+#remove-confirm { margin:8px 0; }
+#remove-code { font-family:monospace; font-size:18px; }
+#remove-member .actions { margin-top:22px; }
+#remove-submit { background:#823624; color:white; }
+#remove-status { color:#823624; }
+@media(max-width:650px) {
+  #reading-list li { flex-direction:column; align-items:start; gap:12px; }
+  #list .actions { gap:8px; }
+}

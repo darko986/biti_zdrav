@@ -9,8 +9,8 @@
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css?v=5">
-<script type="module" src="panel.js?v=5"></script>
+<link rel="stylesheet" href="panel.css?v=6">
+<script type="module" src="panel.js?v=6"></script>
 <link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
@@ -34,7 +34,7 @@
     </div>
     <nav id="sections" aria-label="Kontrolna tabla">
       <button data-view="posts" aria-current="page">Blog</button>
-      <button data-view="pages">Tekstovi sajta</button>
+      <button data-view="pages" id="pages-tab">Tekstovi sajta</button>
       <button data-view="members" id="team-tab" hidden>Članovi tima</button>
       <button data-view="profile">Moj profil</button>
       <button data-view="security">Lozinka</button>
@@ -48,6 +48,20 @@
       <p id="post-status" role="status"></p>
       <ul id="articles"></ul>
       <button id="more" class="back" hidden>Prikažite još članaka ↓</button>
+    </section>
+
+    <section id="reading" hidden>
+      <div class="heading-row">
+        <h2>Članci</h2>
+        <div class="reading-filter" role="group" aria-label="Prikaz članaka">
+          <button type="button" data-feed="review" aria-pressed="true">Na pregledu</button>
+          <button type="button" data-feed="published" aria-pressed="false">Objavljeni</button>
+        </div>
+      </div>
+      <p class="hint">Članke možete samo čitati. Tekstove na pregledu zadržite unutar tima.</p>
+      <p id="reading-status" role="status"></p>
+      <ul id="reading-list"></ul>
+      <button type="button" id="reading-more" class="back" hidden>Prikažite još članaka ↓</button>
     </section>
 
     <section id="editor" hidden>
@@ -129,23 +143,29 @@
     <section id="members" hidden>
       <div class="heading-row">
         <h2>Članovi tima</h2>
-        <button class="button" id="add">Dodajte moderatora <span aria-hidden="true">＋</span></button>
+        <button class="button" id="add">Dodajte člana <span aria-hidden="true">＋</span></button>
       </div>
-      <form id="moderator" method="post" hidden>
+      <form id="create-member" method="post" hidden>
         <fieldset>
-          <legend>Novi moderator</legend>
+          <legend>Novi član tima</legend>
+          <label for="member-role">Uloga</label>
+          <select id="member-role" required aria-describedby="role-help">
+            <option value="user">Korisnik · samo čitanje</option>
+            <option value="moderator">Moderator · uređivanje</option>
+          </select>
+          <p id="role-help" class="hint">Korisnik čita objavljene članke i one poslane na pregled. Moderator može pisati članke i uređivati tekstove sajta.</p>
           <label for="display-name">Ime i prezime</label>
           <input id="display-name" autocomplete="off" maxlength="80" required>
           <label for="member-email">Email adresa</label>
           <input type="email" id="member-email" autocomplete="off" maxlength="254" required>
-          <label for="initial">Početna lozinka · najmanje 12 znakova</label>
-          <input type="password" id="initial" autocomplete="new-password" minlength="12" maxlength="72" required>
+          <label for="initial">Početna lozinka · najmanje 10 znakova</label>
+          <input type="password" id="initial" autocomplete="new-password" minlength="10" maxlength="72" required>
           <p class="hint">Provjerite email adresu jer je korisnik kasnije ne može promijeniti. Nalog je odmah aktivan. Pozivnica se ne šalje automatski.</p>
           <div class="actions"><button class="button">Kreirajte nalog</button><button class="back" type="reset">Odustanite</button></div>
         </fieldset>
       </form>
       <p id="team-status" role="status"></p>
-      <p id="login-help" class="hint" hidden>Pošaljite moderatoru <a href="../login/" target="_blank" rel="noopener">link za prijavu</a>. Početnu lozinku predajte odvojeno, sigurnim putem. Nakon prijave moderator je može promijeniti na kartici „Lozinka“ i dopuniti podatke na kartici „Moj profil“.</p>
+      <p id="login-help" class="hint" hidden>Pošaljite članu <a href="../login/" target="_blank" rel="noopener">link za prijavu</a>. Početnu lozinku predajte odvojeno, sigurnim putem. Nakon prijave član je može promijeniti na kartici „Lozinka“ i dopuniti podatke na kartici „Moj profil“.</p>
       <ul id="list"></ul>
     </section>
     <section id="profile" hidden>
@@ -179,10 +199,10 @@
       <form id="password-change" method="post">
         <fieldset>
           <legend>Promjena lozinke</legend>
-          <label for="new-password">Nova lozinka · najmanje 12 znakova</label>
-          <input type="password" id="new-password" autocomplete="new-password" minlength="12" maxlength="72" required>
+          <label for="new-password">Nova lozinka · najmanje 10 znakova</label>
+          <input type="password" id="new-password" autocomplete="new-password" minlength="10" maxlength="72" required>
           <label for="repeat">Ponovite lozinku</label>
-          <input type="password" id="repeat" autocomplete="new-password" minlength="12" maxlength="72" required>
+          <input type="password" id="repeat" autocomplete="new-password" minlength="10" maxlength="72" required>
           <button class="button">Promijenite lozinku</button>
         </fieldset>
       </form>
@@ -191,8 +211,22 @@
   </div>
   <button class="button" id="retry" hidden>Pokušajte ponovo</button>
 </main>
+<dialog id="remove-member" aria-labelledby="remove-title">
+  <form id="remove-form" method="post">
+    <h2 id="remove-title">Trajno brisanje naloga</h2>
+    <p><strong id="remove-name"></strong></p>
+    <p>Profil i pristup nalogu biće trajno obrisani. Članci, nacrti i izmjene ostaju sačuvani bez veze s ovim članom. Brisanje ne možete poništiti.</p>
+    <label for="remove-confirm">Za potvrdu unesite oznaku naloga <strong id="remove-code"></strong></label>
+    <input id="remove-confirm" autocomplete="off" maxlength="6" spellcheck="false" required>
+    <p id="remove-status" role="status"></p>
+    <div class="actions">
+      <button type="button" class="secondary" id="remove-cancel" autofocus>Odustanite</button>
+      <button class="button" id="remove-submit" disabled>Trajno obrišite nalog</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="preview-dialog" aria-labelledby="preview-heading">
-  <form method="dialog"><button class="back">← Nazad na uređivanje</button></form>
+  <form method="dialog"><button class="back" id="preview-close">← Nazad na uređivanje</button></form>
   <article id="sample"></article>
 </dialog>
 </body>

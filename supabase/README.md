@@ -3,7 +3,7 @@
 Stranice `dist/login/` i `dist/admin/` rade lokalno i pod
 `https://darko986.github.io/biti_zdrav_staging/`. Javni sajt ostaje statički.
 GitHub Pages isporučuje javni HTML, a podatke tima štiti PostgreSQL.
-Panel podržava prijavu, upravljanje moderatorima, uređivanje bloga i objavu
+Panel podržava prijavu, upravljanje članovima, uređivanje bloga i objavu
 na stagingu. Produkcijski sajt i baza se ne koriste.
 
 ## Podešavanje zasebnog Supabase projekta
@@ -11,13 +11,15 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
 1. Kreirajte `biti-zdrav-staging` na [Supabaseu](https://supabase.com/dashboard).
    Koristite zaseban projekat bez produkcijskih podataka. Lozinku baze sačuvajte privatno.
 2. U **Authentication → Sign In / Providers** omogućite Email s lozinkom,
-   isključite javnu registraciju (**Allow new users to sign up**) i anonimnu prijavu.
+   postavite minimalnu dužinu lozinke na 10 znakova, isključite javnu registraciju (**Allow new users to sign up**) i anonimnu prijavu.
    Pod **URL Configuration** postavite Site URL na
    `https://darko986.github.io/biti_zdrav_staging/login/`.
 3. Na novoj bazi primijenite sve [migracije](migrations/) po redoslijedu oznaka
    vremena prije dodavanja tima. [Migracija naziva](migrations/20261231090428_align_content_names.sql)
    radi i kada su tabele već ručno preimenovane. Nakon nje slijedi
-   [migracija profila](migrations/20261231093353_team_profiles.sql). Na postojećoj bazi primijenite
+   [migracija profila](migrations/20261231093353_team_profiles.sql), pa
+   [uloge i brisanje naloga](migrations/20261231095231_team_roles_and_removal.sql).
+   Na postojećoj bazi primijenite
    samo migracije koje nedostaju. Ne pokrećite ponovo prethodne skripte.
    Ostavite `public` dostupan preko Data API-ja. Ne izlažite šemu `bz_private`.
 4. U **Authentication → Users** napravite zasebne naloge za članove tima.
@@ -52,7 +54,7 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 - U šemi `public` nalaze se `team_members`, `blog_drafts`, `blog_posts`,
   `page_drafts` i `page_content`. Admin panel poziva `publish_blog_post` i
   `publish_page_content`. Obje funkcije provjeravaju administratorsku ulogu.
-- U šemi `bz_private` su `is_admin`, `register_moderator`, `update_blog_timestamp`,
+- U šemi `bz_private` su `is_admin`, `register_team_member`, `my_team_role`, `update_blog_timestamp`,
   `update_page_revision` i `check_page_revision`. Okidač `bz_new_moderator` na
   `auth.users` i postojeća polja u Auth metapodacima ostaju nepromijenjeni.
 - Nakon migracije ažurirajte funkciju `create-moderator` na istom staging projektu
@@ -62,7 +64,7 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 ## Provjera pristupa
 
 - Bez sesije otvaranje `admin/` vodi na `login/`. Nalog bez aktivnog članstva nema pristup panelu.
-- Administrator vidi tim i može promijeniti samo status pristupa moderatora.
+- Administrator vidi tim i upravlja pristupom moderatora i korisnika.
   Administratora dodaje vlasnik baze. Isključenje ne briše Auth nalog.
 - U drugom pregledniku provjerite da moderator vidi samo svoj profil. Isključite
   mu pristup, vratite se na karticu moderatora i provjerite da ponovni upit
@@ -77,10 +79,10 @@ values ('UUID_MODERATORA', 'Nebojša Šajinović', 'moderator');
 
 ## Prijava i lični podaci
 
-1. Kao administrator otvorite **Članovi tima → Dodajte moderatora**. Unesite
-   ime i prezime, jedinstvenu email adresu i početnu lozinku od najmanje 12
-   znakova. Provjerite adresu prije nego što izaberete **Kreirajte nalog**.
-2. Nalog je odmah aktivan. Pozivnica se ne šalje automatski. Moderatoru
+1. Kao administrator otvorite **Članovi tima → Dodajte člana**. Izaberite
+   ulogu **Korisnik** ili **Moderator**. Unesite ime i prezime, jedinstvenu
+   email adresu i početnu lozinku od najmanje 10 znakova (do 72 bajta). Provjerite adresu prije nego što izaberete **Kreirajte nalog**.
+2. Nalog je odmah aktivan. Pozivnica se ne šalje automatski. Članu
    dostavite [link za prijavu](https://darko986.github.io/biti_zdrav_staging/login/)
    i odvojenim sigurnim putem početnu lozinku. Pri prvoj prijavi preporučite
    promjenu lozinke na kartici **Lozinka**.
@@ -98,6 +100,24 @@ Okidač `prepare_member_profile` provjerava vlasništvo i usklađuje `display_na
 Email za prijavu ostaje u `auth.users`. Okidač `protect_member_email` za članove
 tima odbija promjenu emaila i pokretanje postupka za promjenu adrese.
 
+## Uloge i uklanjanje naloga
+
+- **Korisnik** (`user`) ima kartice **Blog**, **Moj profil** i **Lozinka**.
+  Čita objavljene verzije iz `blog_posts` i članke u stanju `review` iz
+  `blog_drafts`. Nakon vraćanja članka u nacrt izmjene ponovo postaju privatne.
+  Pravila baze sprečavaju pristup privatnim nacrtima i uređivanje sadržaja.
+- **Moderator** piše svoje članke, predlaže izmjene tekstova i šalje ih na pregled.
+- **Administrator** pregleda i objavljuje sadržaj te upravlja članovima.
+  Iz panela se ne mogu kreirati ni brisati administratori.
+- **Isključite pristup** privremeno blokira člana. **Obrišite nalog** zahtijeva
+  unos oznake prikazane uz člana i trajno briše Auth nalog i profil.
+  Objavljeni sadržaj i nacrti ostaju sačuvani. Kolone `author_id` i `editor_id`
+  postaju NULL bez promjene revizije. Administrator može preuzeti preostale nacrte.
+- Lokalno pokrenite `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/roles.sql`
+  isključivo u praznoj, privremenoj bazi. Taj test uključuje i prethodne faze.
+  Test serverske funkcije `deno test --allow-env supabase/tests/team_api_test.ts`
+  koristi simulirane odgovore i ne šalje mrežne zahtjeve.
+
 ## Moderatori i blog
 
 Funkcija
@@ -106,7 +126,10 @@ projektu. Koristi Supabase Auth za provjeru korisničkog tokena i provjerava
 aktivnu admin ulogu u bazi prije poziva Admin API-ja. Provjera JWT-a na
 gatewayu je isključena jer funkcija provjerava korisnika direktno kod Auth servisa.
 Privilegovani ključ dostupan je samo u serverskom okruženju. Kreiranje Auth
-naloga i upis moderatora preko okidača čine jednu transakciju.
+naloga i upis člana preko okidača čine jednu transakciju. Zadržana je
+postojeća adresa funkcije. POST kreira nalog, a DELETE provjerava ulogu
+odabranog člana i oznaku prije brisanja preko Auth Admin API-ja.
+Pri objavi uključite i `handler.ts` uz `index.ts`.
 
 - U odjeljku **Blog** autor unosi naslov, kategoriju, opis i tekst.
   Naslovna fotografija se smanjuje u pregledniku i čuva uz članak kao JPEG

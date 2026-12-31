@@ -1,6 +1,7 @@
 import { ready, token, remaining, request, signOut } from './auth.js?v=2';
 import { showPosts, canLeave, resetEditor } from './editor.js?v=4';
 import { openPages, closePages, canLeavePages } from './pages.js?v=4';
+import { showReading, closeReading } from './reading.js?v=6';
 import { element } from '../blog/render.js';
 
 const byId = id => document.getElementById(id);
@@ -8,15 +9,16 @@ const details = byId('details');
 const status = byId('status');
 const retry = byId('retry');
 const logout = byId('logout');
-const moderator = byId('moderator');
+const createMember = byId('create-member');
 const password = byId('password-change');
 const profile = byId('profile-form');
 const profileStatus = byId('profile-status');
 const teamStatus = byId('team-status');
-const roles = { admin: 'Administrator', moderator: 'Moderator' };
+const roles = { admin: 'Administrator', moderator: 'Moderator', user: 'Korisnik' };
 const team = '/rest/v1/team_members';
 let signingOut = false;
 let admin = false;
+let reader = false;
 let loading = false;
 let memberId;
 let savedProfile;
@@ -26,7 +28,7 @@ let profileVersion = 0;
 
 function fillProfile(member, email) {
   savedProfile = member;
-  // Older accounts and new invitations have only a display name until first save.
+  // Older accounts and new members have only a display name until first save.
   const [first, ...rest] = member.display_name.trim().split(/\s+/);
   byId('first-name').value = member.first_name ?? first;
   byId('last-name').value = member.last_name ?? rest.join(' ');
@@ -84,15 +86,18 @@ profile.addEventListener('submit', async event => {
 
 function clearPanel() {
   details.hidden = true;
+  removeDialog.close();
   byId('list').replaceChildren();
   for (const id of ['name', 'email', 'role']) byId(id).textContent = '';
-  moderator.reset();
+  createMember.reset();
   password.reset();
   profile.reset();
   savedProfile = null;
   memberId = null;
   profileDirty = false;
   resetEditor();
+  closeReading();
+  byId('sample').replaceChildren();
   closePages();
 }
 
@@ -104,6 +109,56 @@ function leave(reason) {
   status.textContent = 'Odjavljujemo vas…';
   return signOut(reason);
 }
+
+const removeDialog = byId('remove-member');
+const removeForm = byId('remove-form');
+const confirmation = byId('remove-confirm');
+const removeSubmit = byId('remove-submit');
+const cancel = byId('remove-cancel');
+const memberEndpoint = '/functions/v1/create-moderator';
+let target;
+let removing = false;
+
+function confirmRemoval(member) {
+  if (!admin || removing || member.user_id === memberId || member.role === 'admin') return;
+  target = member;
+  removeForm.reset();
+  byId('remove-status').textContent = '';
+  byId('remove-name').textContent = member.display_name + ' · ' + roles[member.role];
+  byId('remove-code').textContent = member.user_id.slice(-6);
+  removeSubmit.disabled = true;
+  removeDialog.showModal();
+}
+confirmation.addEventListener('input', () => {
+  removeSubmit.disabled = !target || confirmation.value !== target.user_id.slice(-6);
+});
+cancel.addEventListener('click', () => removeDialog.close());
+removeDialog.addEventListener('cancel', event => { if (removing) event.preventDefault(); });
+removeDialog.addEventListener('close', () => {
+  target = null;
+  removeForm.reset();
+  byId('remove-name').textContent = byId('remove-code').textContent = '';
+});
+removeForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!admin || !target || removing || confirmation.value !== target.user_id.slice(-6)) return;
+  const data = { user_id:target.user_id, confirm:confirmation.value };
+  removing = removeSubmit.disabled = confirmation.disabled = cancel.disabled = true;
+  byId('remove-status').textContent = 'Brišemo nalog…';
+  try {
+    await request(memberEndpoint, { method:'DELETE', data });
+    removeDialog.close();
+    byId('login-help').hidden = true;
+    teamStatus.textContent = 'Nalog je trajno obrisan. Članci i nacrti su sačuvani.';
+    await loadPanel();
+  } catch (error) {
+    if (error.status === 401) return leave('expired');
+    byId('remove-status').textContent = 'Brisanje nije potvrđeno. Zatvorite prozor i osvježite listu članova.';
+    confirmation.value = '';
+  } finally {
+    removing = confirmation.disabled = cancel.disabled = false;
+  }
+});
 
 function memberRow(member) {
   const row = element('li');
@@ -117,7 +172,8 @@ function memberRow(member) {
     title.append(contact);
   }
   row.append(title);
-  if (member.role === 'moderator') {
+  if (member.role === 'moderator' || member.role === 'user') {
+    title.append(element('small', 'Oznaka naloga · ' + member.user_id.slice(-6)));
     const action = element('button',member.active ? 'Isključite pristup' : 'Omogućite pristup');
     action.setAttribute('aria-label', action.textContent + ' za ' + member.display_name);
     action.addEventListener('click', async () => {
@@ -132,20 +188,27 @@ function memberRow(member) {
         teamStatus.textContent = 'Nismo mogli potvrditi izmjenu pristupa.';
       } finally { action.disabled = false; }
     });
-    row.append(action);
+    const remove = element('button','Obrišite nalog','remove');
+    remove.setAttribute('aria-label', 'Obrišite nalog za ' + member.display_name);
+    remove.addEventListener('click', () => confirmRemoval(member));
+    const actions = element('div',null,'actions');
+    actions.append(action, remove);
+    row.append(actions);
   }
   return row;
 }
 
 function navigate(view) {
-  if (view === 'profile' && !byId('profile').hidden) return;
+  if ((reader && view === 'pages') || (view === 'profile' && !byId('profile').hidden)) return;
   if ((view === 'members' && !admin) || !canLeave() || !canLeavePages() || !canLeaveProfile()) return;
   profileDirty = false;
   profileStatus.textContent = '';
   byId('login-help').hidden = true;
   resetEditor();
+  closeReading();
+  byId('sample').replaceChildren();
   closePages();
-  moderator.reset();
+  createMember.reset();
   password.reset();
   byId('pw-status').textContent = teamStatus.textContent = '';
   for (const tab of document.querySelectorAll('[data-view]')) {
@@ -154,7 +217,11 @@ function navigate(view) {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   }
-  if (view === 'posts') showPosts(admin);
+  byId('reading').hidden = view !== 'posts' || !reader;
+  if (view === 'posts' && reader) {
+    byId('posts').hidden = true;
+    showReading();
+  } else if (view === 'posts') showPosts(admin);
   if (view === 'profile' && savedProfile) fillProfile(savedProfile, byId('email').textContent);
   if (view === 'members' || view === 'profile') loadPanel();
   if (view === 'pages') openPages(admin);
@@ -181,9 +248,17 @@ async function loadPanel() {
     if (signingOut || version !== profileVersion) return;
     const me = people.find(person => person.user_id === user.id && person.active);
     if (!me || !Object.hasOwn(roles,me.role)) return leave('denied');
+    if (!initial && (reader !== (me.role === 'user') || admin !== (me.role === 'admin'))) {
+      clearPanel();
+      return location.reload();
+    }
     memberId = me.user_id;
     if (!profileDirty && !savingProfile) fillProfile(me, user.email);
     admin = me.role === 'admin';
+    reader = me.role === 'user';
+    byId('pages-tab').hidden = reader;
+    byId('new').hidden = reader;
+    byId('preview-close').textContent = reader ? '← Nazad na članke' : '← Nazad na uređivanje';
     byId('name').textContent = me.display_name;
     byId('email').textContent = user.email;
     byId('role').textContent = roles[me.role].toUpperCase();
@@ -201,31 +276,32 @@ async function loadPanel() {
 }
 
 byId('add').addEventListener('click', () => {
-  moderator.hidden = false;
+  createMember.hidden = false;
   byId('login-help').hidden = true;
   teamStatus.textContent = '';
-  byId('display-name').focus();
+  byId('member-role').focus();
 });
-moderator.addEventListener('reset', () => { moderator.hidden = true; });
+createMember.addEventListener('reset', () => { createMember.hidden = true; });
 function validPassword(value) {
-  return value.trim().length >= 12 && new TextEncoder().encode(value).length <= 72;
+  return Array.from(value.trim()).length >= 10 && new TextEncoder().encode(value).length <= 72;
 }
-const passwordHint = 'Koristite najmanje 12 znakova i najviše 72 bajta.';
-moderator.addEventListener('submit', async event => {
+const passwordHint = 'Koristite najmanje 10 znakova i najviše 72 bajta.';
+createMember.addEventListener('submit', async event => {
   event.preventDefault();
   if (!admin) return;
   const data = { name:byId('display-name').value.trim(), email:byId('member-email').value.trim(),
-    password:byId('initial').value };
+    password:byId('initial').value, role:byId('member-role').value };
   if (!data.name) return teamStatus.textContent = 'Unesite ime i prezime.';
   if (!validPassword(data.password)) return teamStatus.textContent = passwordHint;
-  if (!confirm('Omogućiti moderatorski pristup za ' + data.email + '?')) return;
-  const fields = moderator.querySelector('fieldset');
+  if (!['moderator','user'].includes(data.role)) return teamStatus.textContent = 'Izaberite ulogu.';
+  if (!confirm('Kreirati nalog za ' + data.email + ' s ulogom „' + roles[data.role] + '“?')) return;
+  const fields = createMember.querySelector('fieldset');
   fields.disabled = true;
-  teamStatus.textContent = 'Dodajemo moderatora…';
+  teamStatus.textContent = 'Dodajemo člana…';
   try {
-    await request('/functions/v1/create-moderator', { method:'POST',data });
-    moderator.reset();
-    teamStatus.textContent = 'Moderator je dodan. Email nije poslan.';
+    await request(memberEndpoint, { method:'POST',data });
+    createMember.reset();
+    teamStatus.textContent = roles[data.role] + ' je dodan. Email nije poslan.';
     byId('login-help').hidden = false;
     await loadPanel();
   } catch (error) {
