@@ -87,6 +87,7 @@ profile.addEventListener('submit', async event => {
 function clearPanel() {
   details.hidden = true;
   removeDialog.close();
+  roleDialog.close('cancel');
   byId('list').replaceChildren();
   for (const id of ['name', 'email', 'role']) byId(id).textContent = '';
   createMember.reset();
@@ -160,6 +161,64 @@ removeForm.addEventListener('submit', async event => {
   }
 });
 
+const roleDialog = byId('change-role');
+
+function confirmRoleChange(member, name, next) {
+  const rights = next === 'moderator'
+    ? 'Moderator može pisati članke i uređivati tekstove sajta. Objavu odobrava administrator.'
+    : 'Korisnik može samo čitati objavljene članke i članke na pregledu. Nacrti ostaju sačuvani.';
+  byId('role-summary').textContent = name + ' · ' + roles[member.role] + ' → ' + roles[next];
+  byId('role-rights').textContent = rights + (member.active ? '' : ' Pristup ostaje isključen.');
+  roleDialog.returnValue = 'cancel';
+  roleDialog.showModal();
+  return new Promise(resolve => {
+    roleDialog.addEventListener('close', () => {
+      byId('role-summary').textContent = byId('role-rights').textContent = '';
+      resolve(roleDialog.returnValue === 'change');
+    }, { once:true });
+  });
+}
+
+function rolePicker(member, actions) {
+  const label = element('label', 'Uloga');
+  const select = element('select');
+  const name = member.display_name + ' (' + member.user_id.slice(-6) + ')';
+  select.id = 'role-' + member.user_id;
+  select.setAttribute('aria-label', 'Uloga za ' + name);
+  for (const role of ['user', 'moderator']) select.add(new Option(roles[role], role));
+  select.value = member.role;
+  label.append(select);
+  select.addEventListener('change', async () => {
+    const next = select.value;
+    select.value = member.role;
+    if (!admin || member.user_id === memberId || next === member.role) return;
+    if (!await confirmRoleChange(member, name, next) || signingOut) return;
+
+    actions.disabled = true;
+    teamStatus.textContent = 'Mijenjamo ulogu…';
+    try {
+      const changed = await request('/rest/v1/rpc/change_member_role', {
+        method:'POST', data:{ target_user_id:member.user_id, expected_role:member.role, new_role:next }
+      });
+      teamStatus.textContent = changed
+        ? 'Uloga je promijenjena. ' + name + ' · ' + roles[next]
+        : 'Nalog se u međuvremenu promijenio. Provjerite listu članova.';
+      if (changed && actions.isConnected) {
+        actions.closest('li').replaceWith(memberRow({ ...member, role:next }));
+        byId(select.id)?.focus();
+        return;
+      }
+    } catch (error) {
+      if (error.status === 401) return leave('expired');
+      teamStatus.textContent = 'Nismo mogli potvrditi promjenu uloge. Provjerite listu članova.';
+    }
+    await loadPanel();
+    actions.disabled = false;
+    if (!byId('members').hidden && document.activeElement === document.body) byId(select.id)?.focus();
+  });
+  return label;
+}
+
 function memberRow(member) {
   const row = element('li');
   const title = element('div',member.display_name);
@@ -172,7 +231,7 @@ function memberRow(member) {
     title.append(contact);
   }
   row.append(title);
-  if (member.role === 'moderator' || member.role === 'user') {
+  if (admin && member.user_id !== memberId && (member.role === 'moderator' || member.role === 'user')) {
     title.append(element('small', 'Oznaka naloga · ' + member.user_id.slice(-6)));
     const action = element('button',member.active ? 'Isključite pristup' : 'Omogućite pristup');
     action.setAttribute('aria-label', action.textContent + ' za ' + member.display_name);
@@ -191,8 +250,9 @@ function memberRow(member) {
     const remove = element('button','Obrišite nalog','remove');
     remove.setAttribute('aria-label', 'Obrišite nalog za ' + member.display_name);
     remove.addEventListener('click', () => confirmRemoval(member));
-    const actions = element('div',null,'actions');
-    actions.append(action, remove);
+    const actions = element('fieldset',null,'actions');
+    actions.setAttribute('aria-label', 'Upravljanje nalogom za ' + member.display_name);
+    actions.append(rolePicker(member, actions), action, remove);
     row.append(actions);
   }
   return row;

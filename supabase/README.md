@@ -17,8 +17,9 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
 3. Na novoj bazi primijenite sve [migracije](migrations/) po redoslijedu oznaka
    vremena prije dodavanja tima. [Migracija naziva](migrations/20261231090428_align_content_names.sql)
    radi i kada su tabele već ručno preimenovane. Nakon nje slijedi
-   [migracija profila](migrations/20261231093353_team_profiles.sql), pa
-   [uloge i brisanje naloga](migrations/20261231095231_team_roles_and_removal.sql).
+   [migracija profila](migrations/20261231093353_team_profiles.sql),
+   [uloge i brisanje naloga](migrations/20261231095231_team_roles_and_removal.sql)
+   i [promjena uloge](migrations/20261231100356_change_member_role.sql).
    Na postojećoj bazi primijenite
    samo migracije koje nedostaju. Ne pokrećite ponovo prethodne skripte.
    Ostavite `public` dostupan preko Data API-ja. Ne izlažite šemu `bz_private`.
@@ -107,8 +108,16 @@ tima odbija promjenu emaila i pokretanje postupka za promjenu adrese.
   `blog_drafts`. Nakon vraćanja članka u nacrt izmjene ponovo postaju privatne.
   Pravila baze sprečavaju pristup privatnim nacrtima i uređivanje sadržaja.
 - **Moderator** piše svoje članke, predlaže izmjene tekstova i šalje ih na pregled.
-- **Administrator** pregleda i objavljuje sadržaj te upravlja članovima.
-  Iz panela se ne mogu kreirati ni brisati administratori.
+- **Administrator** pregleda sadržaj označen kao **Na pregledu**. Klikom na
+  **Objavite na stagingu** odobrava i objavljuje odabranu verziju samo na stagingu.
+- U **Članovi tima** administrator bira **Uloga** uz postojeći nalog i potvrđuje
+  prelazak između uloga **Korisnik** i **Moderator**. Administratorski nalozi su
+  zaštićeni. Profil, lozinka, stanje pristupa i autorstvo ostaju sačuvani.
+  Nakon povratka u ulogu moderatora član ponovo ima pristup svojim nacrtima.
+  Funkcija `change_member_role` provjerava da je administrator aktivan i da
+  prethodna uloga odgovara onoj u bazi. Prava se provjeravaju pri svakom zahtjevu
+  prema `team_members.role`. Polje `bz_team_role` u Auth metapodacima služi
+  samo za kreiranje naloga. Ako je panel otvoren, osvježite ga za prikaz novih opcija.
 - **Isključite pristup** privremeno blokira člana. **Obrišite nalog** zahtijeva
   unos oznake prikazane uz člana i trajno briše Auth nalog i profil.
   Objavljeni sadržaj i nacrti ostaju sačuvani. Kolone `author_id` i `editor_id`
@@ -152,8 +161,8 @@ Pri objavi uključite i `handler.ts` uz `index.ts`.
 U panelu izaberite **Tekstovi sajta**, a zatim odjeljak početne stranice, uslugu
 ili temu. Uređujte latinicom. Podržan je običan tekst, a oznake ostaju u HTML-u.
 
-- Svaki odjeljak ima jedan zajednički nacrt u `page_drafts`. Aktivni članovi
-  tima mogu ga čitati i uređivati. **Pošaljite na pregled** označava odjeljak
+- Svaki odjeljak ima jedan zajednički nacrt u `page_drafts`. Aktivni administratori
+  i moderatori mogu ga čitati i uređivati. **Pošaljite na pregled** označava odjeljak
   u izborniku. Čuvanje je ručno. U slučaju sukoba verzija kopirajte svoje
   izmjene prije ponovnog učitavanja.
 - **Samo izmjene** prikazuje polja koja se razlikuju od staginga. Admin može

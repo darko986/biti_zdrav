@@ -9,8 +9,8 @@
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css?v=6">
-<script type="module" src="panel.js?v=6"></script>
+<link rel="stylesheet" href="panel.css?v=7">
+<script type="module" src="panel.js?v=7"></script>
 <link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
@@ -211,6 +211,17 @@
   </div>
   <button class="button" id="retry" hidden>Pokušajte ponovo</button>
 </main>
+<dialog id="change-role" aria-labelledby="role-title" aria-describedby="role-summary role-rights">
+  <form method="dialog">
+    <h2 id="role-title">Promjena uloge</h2>
+    <p><strong id="role-summary"></strong></p>
+    <p id="role-rights"></p>
+    <div class="actions">
+      <button class="secondary" value="cancel" autofocus>Odustanite</button>
+      <button class="button" value="change">Promijenite ulogu</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="remove-member" aria-labelledby="remove-title">
   <form id="remove-form" method="post">
     <h2 id="remove-title">Trajno brisanje naloga</h2>

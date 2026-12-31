@@ -19,4 +19,5 @@ begin;
 \ir ../migrations/20261231090428_align_content_names.sql
 \ir ../migrations/20261231093353_team_profiles.sql
 \ir ../migrations/20261231095231_team_roles_and_removal.sql
+\ir ../migrations/20261231100356_change_member_role.sql
 commit;

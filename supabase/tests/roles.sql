@@ -75,6 +75,86 @@ begin
     then raise exception 'Disabled reader still has access'; end if;
 end $$;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+-- Role changes must preserve a disabled account, its profile and the work of its author.
+do $$
+declare
+  reader_id uuid := '00000000-0000-0000-0000-000000000003';
+  moderator_id uuid := '00000000-0000-0000-0000-000000000002';
+begin
+  if has_function_privilege('anon','public.change_member_role(uuid,text,text)','EXECUTE')
+     or has_function_privilege('anon','bz_private.change_member_role(uuid,text,text)','EXECUTE')
+     or has_column_privilege('authenticated','public.team_members','role','UPDATE')
+    then raise exception 'Excessive role permissions'; end if;
+  begin
+    perform public.change_member_role(auth.uid(),'user','moderator');
+    raise exception 'Admin can target self';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.change_member_role(reader_id,'user','admin');
+    raise exception 'Can grant admin';
+  exception when invalid_parameter_value then null; end;
+  if not public.change_member_role(reader_id,'user','moderator') then
+    raise exception 'Cannot promote user'; end if;
+  if public.change_member_role(reader_id,'user','moderator') then
+    raise exception 'Stale role change accepted'; end if;
+  if not exists(select from public.team_members where user_id=reader_id and not active
+                and role='moderator' and first_name='Una' and last_name='Test')
+    then raise exception 'Promotion changed profile or enabled login'; end if;
+  if not public.change_member_role(reader_id,'moderator','user') or
+     not public.change_member_role(moderator_id,'moderator','user')
+    then raise exception 'Cannot demote moderator'; end if;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
+do $$
+begin
+  if bz_private.my_team_role() is distinct from 'user' or
+     (select count(*) from public.blog_drafts) <> 1 or
+     (select title from public.blog_drafts) is distinct from 'Pregled' or
+     exists(select from public.page_drafts)
+    then raise exception 'Former moderator still has editor access'; end if;
+  update public.blog_drafts set body='Forbidden';
+  if found then raise exception 'Former moderator can still edit'; end if;
+  begin
+    perform public.change_member_role(auth.uid(),'user','moderator');
+    raise exception 'User can promote self';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+select public.change_member_role('00000000-0000-0000-0000-000000000002','user','moderator');
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
+do $$
+begin
+  update public.blog_drafts set body='Edited' where title='Privatno' and author_id=auth.uid();
+  if not found or not exists(select from public.page_drafts where editor_id=auth.uid())
+    then raise exception 'Original drafts not restored after promotion'; end if;
+  begin
+    perform public.change_member_role('00000000-0000-0000-0000-000000000003','user','moderator');
+    raise exception 'Moderator can promote others';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000004');
+insert into public.team_members(user_id,display_name,role,active)
+  values ('00000000-0000-0000-0000-000000000004','Disabled administrator','admin',false);
+set local role authenticated;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000004';
+do $$
+begin
+  begin
+    perform public.change_member_role('00000000-0000-0000-0000-000000000003','user','moderator');
+    raise exception 'Disabled administrator can change roles';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
+do $$
+begin
+  if public.change_member_role('00000000-0000-0000-0000-000000000004','moderator','user')
+    then raise exception 'Admin account was modified'; end if;
+  begin
+    perform public.change_member_role('00000000-0000-0000-0000-000000000004','admin','user');
+    raise exception 'Can demote another admin';
+  exception when invalid_parameter_value then null; end;
+end $$;
 update public.team_members set active=true where role='user';
 
 -- Simulate the Auth Admin deletion with the same FK actions, never on a real account.
