@@ -18,8 +18,9 @@ na stagingu. Produkcijski sajt i baza se ne koriste.
    vremena prije dodavanja tima. [Migracija naziva](migrations/20261231090428_align_content_names.sql)
    radi i kada su tabele već ručno preimenovane. Nakon nje slijedi
    [migracija profila](migrations/20261231093353_team_profiles.sql),
-   [uloge i brisanje naloga](migrations/20261231095231_team_roles_and_removal.sql)
-   i [promjena uloge](migrations/20261231100356_change_member_role.sql).
+   [uloge i brisanje naloga](migrations/20261231095231_team_roles_and_removal.sql),
+   [promjena uloge](migrations/20261231100356_change_member_role.sql)
+   i [objava za moderatore](migrations/20261231105542_moderator_publishing.sql).
    Na postojećoj bazi primijenite
    samo migracije koje nedostaju. Ne pokrećite ponovo prethodne skripte.
    Ostavite `public` dostupan preko Data API-ja. Ne izlažite šemu `bz_private`.
@@ -104,12 +105,19 @@ tima odbija promjenu emaila i pokretanje postupka za promjenu adrese.
 ## Uloge i uklanjanje naloga
 
 - **Korisnik** (`user`) ima kartice **Blog**, **Moj profil** i **Lozinka**.
-  Čita objavljene verzije iz `blog_posts` i članke u stanju `review` iz
-  `blog_drafts`. Nakon vraćanja članka u nacrt izmjene ponovo postaju privatne.
+  Čita objavljene verzije iz `blog_posts` i članke spremne za objavu iz
+  `blog_drafts` (stanje `review`, osim već objavljene verzije).
+  Nakon vraćanja članka u nacrt izmjene ponovo postaju privatne.
   Pravila baze sprečavaju pristup privatnim nacrtima i uređivanje sadržaja.
-- **Moderator** piše svoje članke, predlaže izmjene tekstova i šalje ih na pregled.
-- **Administrator** pregleda sadržaj označen kao **Na pregledu**. Klikom na
-  **Objavite na stagingu** odobrava i objavljuje odabranu verziju samo na stagingu.
+- **Moderator** može sam objaviti svoje članke i zajedničke odjeljke sajta.
+  Klikom na **Sačuvajte** označava verziju kao **Spremno za objavu**. Nakon
+  čuvanja bira **Objavite na stagingu** ili **Ostavite za kasnije**.
+  Zatvaranje prozora tasterom Escape takođe odlaže objavu. Za naknadnu objavu
+  ponovo otvorite članak ili odjeljak, izaberite **Objavite na stagingu** i
+  potvrdite. Za nedovršen tekst koristite **Sačuvajte nacrt**.
+- **Administrator** može direktno objaviti bilo koji članak ili odjeljak uz
+  potvrdu. Samo administrator može povući članak, brisati nacrte i upravljati
+  članovima. Objave iz panela vidljive su samo na javnom stagingu.
 - U **Članovi tima** administrator bira **Uloga** uz postojeći nalog i potvrđuje
   prelazak između uloga **Korisnik** i **Moderator**. Administratorski nalozi su
   zaštićeni. Profil, lozinka, stanje pristupa i autorstvo ostaju sačuvani.
@@ -143,11 +151,13 @@ Pri objavi uključite i `handler.ts` uz `index.ts`.
 - U odjeljku **Blog** autor unosi naslov, kategoriju, opis i tekst.
   Naslovna fotografija se smanjuje u pregledniku i čuva uz članak kao JPEG
   do 480 000 znakova u obliku data URL-a. Nema javnog spremišta za nacrte.
-- `blog_drafts` sadrži privatne radne verzije. Moderator vidi i mijenja svoje,
-  a admin sve. Slanje na pregled označava članak u listi administratora.
+- `blog_drafts` sadrži radne verzije. Moderator vidi i mijenja svoje,
+  a admin sve. Oznaka **Spremno za objavu** čini članak dostupnim i ulozi
+  **Korisnik** unutar panela.
   Promjene treba ručno sačuvati prije isteka prijave.
-- Admin pregleda tekst, zatim bira **Objavite na stagingu**. Funkcija
-  `publish_blog_post` provjerava verziju i kopira je u `blog_posts`. Ovu tabelu može
+- Funkcija `publish_blog_post` provjerava aktivnu ulogu i tačnu verziju. Za
+  moderatora provjerava i autorstvo i stanje `review`, zatim kopira odabranu
+  verziju u `blog_posts`. Ovu tabelu može
   čitati svako. Izmjena nacrta ne mijenja raniju javnu verziju. Povlačenjem se
   uklanja javna kopija i zadržava radna verzija. Samo admin može obrisati
   radnu verziju, i to tek nakon povlačenja.
@@ -162,13 +172,13 @@ U panelu izaberite **Tekstovi sajta**, a zatim odjeljak početne stranice, uslug
 ili temu. Uređujte latinicom. Podržan je običan tekst, a oznake ostaju u HTML-u.
 
 - Svaki odjeljak ima jedan zajednički nacrt u `page_drafts`. Aktivni administratori
-  i moderatori mogu ga čitati i uređivati. **Pošaljite na pregled** označava odjeljak
-  u izborniku. Čuvanje je ručno. U slučaju sukoba verzija kopirajte svoje
+  i moderatori mogu ga čitati i uređivati. Oznaka **Spremno za objavu** vidi se
+  u izborniku odjeljaka. Čuvanje je ručno. U slučaju sukoba verzija kopirajte svoje
   izmjene prije ponovnog učitavanja.
-- **Samo izmjene** prikazuje polja koja se razlikuju od staginga. Admin može
-  odbaciti nacrt ili objaviti cijeli odjeljak. Funkcija `publish_page_content`
-  provjerava reviziju i u istoj transakciji prenosi tekst u `page_content`
-  i uklanja radnu kopiju. Samo odobreni tekst je javno dostupan.
+- **Samo izmjene** prikazuje polja koja se razlikuju od staginga. Objavljuje se
+  cijeli odjeljak, uključujući izmjene drugih članova. Funkcija `publish_page_content`
+  provjerava aktivnu ulogu, reviziju i za moderatora stanje `review`. U istoj
+  transakciji prenosi tekst u `page_content` i uklanja radnu kopiju.
 - Objavljena promjena je vidljiva nakon osvježavanja staginga. Izvorni HTML
   ostaje rezerva bez JavaScripta ili u slučaju greške API-ja. Za povratak na
   početni sadržaj izaberite **Vratite izvorni tekst** i ponovo objavite.

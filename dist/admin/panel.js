@@ -1,7 +1,7 @@
 import { ready, token, remaining, request, signOut } from './auth.js?v=2';
-import { showPosts, canLeave, resetEditor } from './editor.js?v=4';
-import { openPages, closePages, canLeavePages } from './pages.js?v=4';
-import { showReading, closeReading } from './reading.js?v=6';
+import { showPosts, canLeave, resetEditor } from './editor.js?v=8';
+import { openPages, closePages, canLeavePages } from './pages.js?v=8';
+import { showReading, closeReading } from './reading.js?v=8';
 import { element } from '../blog/render.js';
 
 const byId = id => document.getElementById(id);
@@ -88,6 +88,7 @@ function clearPanel() {
   details.hidden = true;
   removeDialog.close();
   roleDialog.close('cancel');
+  byId('publication').close('later');
   byId('list').replaceChildren();
   for (const id of ['name', 'email', 'role']) byId(id).textContent = '';
   createMember.reset();
@@ -165,8 +166,8 @@ const roleDialog = byId('change-role');
 
 function confirmRoleChange(member, name, next) {
   const rights = next === 'moderator'
-    ? 'Moderator može pisati članke i uređivati tekstove sajta. Objavu odobrava administrator.'
-    : 'Korisnik može samo čitati objavljene članke i članke na pregledu. Nacrti ostaju sačuvani.';
+    ? 'Moderator može uređivati i objavljivati svoje članke i zajedničke tekstove sajta na stagingu bez dodatnog odobrenja.'
+    : 'Korisnik može samo čitati objavljene članke i članke spremne za objavu. Nacrti ostaju sačuvani.';
   byId('role-summary').textContent = name + ' · ' + roles[member.role] + ' → ' + roles[next];
   byId('role-rights').textContent = rights + (member.active ? '' : ' Pristup ostaje isključen.');
   roleDialog.returnValue = 'cancel';

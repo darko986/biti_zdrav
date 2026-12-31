@@ -1,5 +1,6 @@
 import { request } from './auth.js?v=2';
 import { element, cleanBody, safeLink, renderPost } from '../blog/render.js';
+import { confirmPublication } from './publication.js?v=8';
 
 const byId = id => document.getElementById(id);
 const form = byId('write');
@@ -14,6 +15,7 @@ const posts = '/rest/v1/blog_drafts';
 const blog = '/rest/v1/blog_posts';
 const pageSize = 20;
 let current, admin, cover, dirty = false, uploading = false, busy = false;
+let publishedVersion;
 let batch = 0;
 
 export function canLeave() {
@@ -24,6 +26,7 @@ export function resetEditor() {
   batch++;
   dirty = false;
   current = null;
+  publishedVersion = null;
   form.reset();
   body.replaceChildren();
   setCover(null);
@@ -33,9 +36,19 @@ export function resetEditor() {
   byId('editor').hidden = true;
 }
 
+function updatePublishButton() {
+  const button = byId('publish');
+  const live = !dirty && current && current.updated_at === publishedVersion;
+  const ready = !dirty && current?.state === 'review' && !live;
+  button.disabled = !!live;
+  button.textContent = live ? 'Objavljeno na stagingu' : admin || ready ? 'Objavite na stagingu' : 'Sačuvajte';
+  byId('post-save-help').hidden = admin || ready || !!live;
+}
+
 function markDirty() {
   dirty = true;
   message.textContent = '';
+  updatePublishButton();
 }
 form.addEventListener('input', markDirty);
 window.addEventListener('beforeunload', event => {
@@ -72,7 +85,7 @@ function postRow(post) {
   const row = element('li');
   const published = post.blog_posts;
   const upToDate = published?.revision === post.updated_at;
-  const state = upToDate ? 'Objavljeno' : post.state === 'review' ? 'Na pregledu' : 'Nacrt';
+  const state = upToDate ? 'Objavljeno' : post.state === 'review' ? 'Spremno za objavu' : 'Nacrt';
   const title = element('div');
   title.append(element('span', state + (published && !upToDate ? ' · Ranija verzija je javna' : ''), 'badge'),
     element('h3', post.title), element('small', post.category + ' · ' + new Date(post.updated_at).toLocaleDateString('bs-BA')));
@@ -81,7 +94,7 @@ function postRow(post) {
   controls.append(action('Uredite', async () => {
     const [article] = await request(posts + versionFilter(post));
     if (!article) return info.textContent = 'Članak je promijenjen. Osvježite listu.';
-    if (!byId('posts').hidden) edit(article);
+    if (!byId('posts').hidden) edit(article, published?.revision);
   }, 'secondary'));
   if (admin) controls.append(action(published ? 'Povucite sa staginga' : 'Obrišite', async () => {
     const warning = published ? 'Povući javni članak sa staginga i sačuvati radnu verziju?' : 'Trajno obrisati ovaj članak?';
@@ -118,19 +131,21 @@ export async function showPosts(isAdmin, notice = '', append = false) {
 }
 more.addEventListener('click', () => showPosts(admin,'',true));
 
-function edit(article) {
+function edit(article, liveVersion) {
   resetEditor();
   current = article;
+  publishedVersion = liveVersion;
   byId('posts').hidden = true;
   byId('editor').hidden = false;
   byId('editor-title').textContent = article ? 'Uređivanje članka' : 'Novi članak';
-  byId('publish').hidden = !admin;
-  byId('submit-post').hidden = admin;
+  updatePublishButton();
   byId('image-status').textContent = message.textContent = '';
   if (article) {
     for (const key of ['title','category','summary','alt']) byId(key).value = article[key];
     setCover(article.cover);
     body.replaceChildren(...cleanBody(article.body).childNodes);
+    if (article.state === 'review' && article.updated_at !== publishedVersion)
+      message.textContent = 'Spremno za objavu.';
   }
   byId('editor').scrollIntoView();
   byId('title').focus({preventScroll:true});
@@ -235,32 +250,47 @@ byId('preview').addEventListener('click', () => {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (busy || uploading) return;
-  const mode = event.submitter?.value || 'draft';
+  const publish = event.submitter?.value === 'publish';
   const data = readForm();
-  data.state = mode === 'review' ? 'review' : 'draft';
+  data.state = publish && !admin ? 'review' : 'draft';
   if (!data.title || !data.category || (cover && !data.alt)) return message.textContent = 'Popunite obavezna polja.';
-  if (mode !== 'draft' && !body.textContent.trim()) return message.textContent = 'Unesite tekst članka.';
+  if (publish && !body.textContent.trim()) return message.textContent = 'Unesite tekst članka.';
   if (data.body.length > 100000) return message.textContent = 'Tekst je predugačak. Skratite članak.';
-  if (mode === 'publish' && (!admin || !confirm('Objaviti ovu verziju na javnom staging blogu?'))) return;
+  const ticket = batch;
+  let publishing = false;
   busy = fields.disabled = true;
   body.contentEditable = 'false';
-  message.textContent = 'Čuvamo članak…';
   try {
-    const [saved] = await request(posts + (current ? versionFilter(current) : ''), {method:current ? 'PATCH' : 'POST',data});
-    if (!saved) return message.textContent = 'Članak je u međuvremenu izmijenjen. Kopirajte tekst prije ponovnog otvaranja.';
-    current = saved;
-    dirty = false;
-    byId('editor-title').textContent = 'Uređivanje članka';
-    if (mode === 'publish') {
-      const published = await request('/rest/v1/rpc/publish_blog_post', { method:'POST',
-        data:{post_id:saved.id,expected_version:saved.updated_at} });
-      if (!published) return message.textContent = 'Verzija je promijenjena. Ponovo otvorite članak prije objave.';
-      message.replaceChildren('Članak je objavljen. ', linkFor(saved));
-    } else {
-      message.textContent = mode === 'review' ? 'Poslano administratoru na pregled.' : 'Nacrt je sačuvan.';
+    if (publish && admin && !await confirmPublication({title:data.title, saved:false})) return;
+    // Reopening a ready article must not rewrite the version being confirmed.
+    if (!publish || dirty || !current || (!admin && current.state !== 'review')) {
+      message.textContent = 'Čuvamo članak…';
+      const [saved] = await request(posts + (current ? versionFilter(current) : ''), {method:current ? 'PATCH' : 'POST',data});
+      if (ticket !== batch) return;
+      if (!saved) return message.textContent = 'Članak je u međuvremenu izmijenjen. Kopirajte tekst prije ponovnog otvaranja.';
+      current = saved;
+      dirty = false;
+      byId('editor-title').textContent = 'Uređivanje članka';
+      updatePublishButton();
     }
+    if (!publish) return message.textContent = 'Nacrt je sačuvan.';
+    if (!admin) {
+      message.textContent = 'Spremno za objavu.';
+      if (!await confirmPublication({title:current.title, saved:true})) return;
+    }
+    if (ticket !== batch) return;
+    publishing = true;
+    message.textContent = 'Objavljujemo članak…';
+    const published = await request('/rest/v1/rpc/publish_blog_post', { method:'POST',
+      data:{post_id:current.id,expected_version:current.updated_at} });
+    if (ticket !== batch) return;
+    if (!published) return message.textContent = 'Verzija je promijenjena. Ponovo otvorite članak prije objave.';
+    publishedVersion = current.updated_at;
+    updatePublishButton();
+    message.replaceChildren('Članak je objavljen. ', linkFor(current));
   } catch {
-    message.textContent = !dirty && mode === 'publish' && current
+    if (ticket !== batch) return;
+    message.textContent = publishing
       ? 'Nismo mogli potvrditi objavu. Provjerite listu članaka.'
       : 'Nismo mogli potvrditi čuvanje. Kopirajte tekst i provjerite vezu i prijavu.';
   } finally {

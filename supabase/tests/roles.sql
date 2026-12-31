@@ -22,12 +22,19 @@ set local role authenticated;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
 insert into public.blog_drafts(title,category,body,state)
   values ('Privatno','Test','Privatno','draft'), ('Pregled','Test','Na pregledu','review'),
-         ('Objava','Test','Javno','draft');
+         ('Objava','Test','Javno','review');
 insert into public.page_drafts(section,changes,state) values ('faq','{"1":"Tekst"}','review');
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';
 select public.publish_blog_post(id,updated_at) from public.blog_drafts where title='Objava';
+set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
+do $$
+begin
+  if (select count(*) from public.blog_drafts) <> 1 or
+     (select title from public.blog_drafts) is distinct from 'Pregled'
+    then raise exception 'Published post also appears as ready'; end if;
+end $$;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
-update public.blog_drafts set body='Novija privatna verzija' where title='Objava';
+update public.blog_drafts set body='Novija privatna verzija', state='draft' where title='Objava';
 
 set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000003';
 do $$

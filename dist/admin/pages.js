@@ -1,6 +1,7 @@
 import { request } from './auth.js?v=2';
 import { element } from '../blog/render.js';
 import { fieldsOf, groups } from '../page-fields.js';
+import { confirmPublication } from './publication.js?v=8';
 
 const $ = id => document.getElementById(id);
 const select = $('page-select');
@@ -51,13 +52,15 @@ export function closePages() {
 
 function tagOption(key, state) {
   const item = options.get(key);
-  if (item) item.option.textContent = item.label + (state === 'review' ? ' · Na pregledu' : state === 'draft' ? ' · Nacrt' : '');
+  if (item) item.option.textContent = item.label + (state === 'review' ? ' · Spremno za objavu' : state === 'draft' ? ' · Nacrt' : '');
 }
 
 function updateState() {
   const count = rows.filter(row => row.input.value.trim() !== row.live).length;
-  const state = dirty() ? 'Nesačuvano' : draft?.state === 'review' ? 'Na pregledu' : draft ? 'Nacrt' : 'Trenutni tekst';
+  const ready = draft?.state === 'review' && !dirty();
+  const state = dirty() ? 'Nesačuvano' : ready ? 'Spremno za objavu' : draft ? 'Nacrt' : 'Trenutni tekst';
   $('page-state').textContent = state + ' · Izmjene: ' + count;
+  $('approve-page').textContent = admin || ready ? 'Objavite na stagingu' : 'Sačuvajte';
   $('discard-page').hidden = !admin || !draft;
   $('no-changes').hidden = !filter.checked || count > 0;
 }
@@ -155,10 +158,8 @@ export async function openPages(isAdmin) {
     [published] = live;
     [draft] = versions;
     rows = definitions.map(makeRow);
-    $('approve-page').hidden = !admin;
-    $('send-page').hidden = admin;
     form.hidden = false;
-    status.textContent = draft ? 'Zajednički nacrt · ' + new Date(draft.updated_at).toLocaleString('bs-BA') : '';
+    status.textContent = draft ? 'Sačuvano · ' + new Date(draft.updated_at).toLocaleString('bs-BA') : '';
     applyFilter();
   } catch {
     if (id !== ticket) return;
@@ -198,8 +199,8 @@ $('discard-page').addEventListener('click',async () => {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  const mode = event.submitter?.value || 'draft';
-  if (busy || !rows.length || (mode === 'publish' && !admin)) return;
+  const publish = event.submitter?.value === 'publish';
+  if (busy || !rows.length) return;
   const invalid = rows.find(row => !row.input.value.trim() || row.input.value.length > 4000);
   if (invalid) {
     filter.checked = false;
@@ -210,44 +211,55 @@ form.addEventListener('submit', async event => {
   }
   const count = rows.filter(row => row.input.value.trim() !== row.live).length;
   if (!count) return result.textContent = 'Nema izmjena u odnosu na staging.';
-  if (mode === 'publish' && !confirm('Objaviti sve izmjene ovog odjeljka na javnom stagingu?')) return;
+  const title = options.get(section).label;
   const changes = Object.fromEntries(rows.filter(row => row.input.value.trim() !== row.source)
     .map(row => [row.key,row.input.value.trim()]));
   setBusy(true);
-  result.textContent = 'Čuvamo izmjene…';
   const id = ticket;
+  let publishing = false;
   try {
-    if (mode !== 'publish' || dirty() || !draft) {
-      const data = {changes,state:mode === 'review' ? 'review' : 'draft'};
+    if (publish && admin && !await confirmPublication({title,section:true,saved:false})) return;
+    if (!publish || dirty() || !draft || (!admin && draft.state !== 'review')) {
+      result.textContent = 'Čuvamo izmjene…';
+      const data = {changes,state:publish && !admin ? 'review' : 'draft'};
       if (!draft) Object.assign(data,{section,base_revision:published?.revision ?? null});
       const [saved] = await request(drafts + (draft ? versionFilter() : ''),{method:draft ? 'PATCH' : 'POST',data});
       if (id !== ticket) return;
       if (!saved) return conflicts();
       draft = saved;
       for (const row of rows) row.saved = row.input.value.trim();
-      status.textContent = 'Zajednički nacrt · ' + new Date(saved.updated_at).toLocaleString('bs-BA');
+      status.textContent = 'Sačuvano · ' + new Date(saved.updated_at).toLocaleString('bs-BA');
       tagOption(section,draft.state);
       updateState();
     }
-    if (mode === 'publish') {
-      const ok = await request('/rest/v1/rpc/publish_page_content',{method:'POST',
-        data:{section_key:section,expected_revision:draft.revision}});
-      if (id !== ticket) return;
-      if (!ok) return conflicts();
-      published = draft;
-      draft = null;
-      for (const row of rows) {
-        row.live = row.saved;
-        row.refresh();
-      }
-      tagOption(section);
-      status.textContent = '';
-      filter.checked = false;
-      applyFilter();
-      result.textContent = 'Izmjene su objavljene na stagingu.';
-    } else result.textContent = mode === 'review' ? 'Izmjene su poslane na pregled.' : 'Nacrt je sačuvan.';
+    if (!publish) return result.textContent = 'Nacrt je sačuvan.';
+    if (!admin) {
+      result.textContent = 'Spremno za objavu.';
+      if (!await confirmPublication({title,section:true,saved:true})) return;
+    }
+    if (id !== ticket) return;
+    publishing = true;
+    result.textContent = 'Objavljujemo izmjene…';
+    const ok = await request('/rest/v1/rpc/publish_page_content',{method:'POST',
+      data:{section_key:section,expected_revision:draft.revision}});
+    if (id !== ticket) return;
+    if (!ok) return conflicts();
+    published = draft;
+    draft = null;
+    for (const row of rows) {
+      row.live = row.saved;
+      row.refresh();
+    }
+    tagOption(section);
+    status.textContent = '';
+    filter.checked = false;
+    applyFilter();
+    result.textContent = 'Izmjene su objavljene na stagingu.';
   } catch (error) {
+    if (id !== ticket) return;
     if (['23505','40001'].includes(error.code)) return conflicts();
-    result.textContent = 'Nismo mogli potvrditi izmjene. Provjerite vezu i prijavu prije ponovnog pokušaja.';
+    result.textContent = publishing ? 'Nismo mogli potvrditi objavu. Provjerite staging i ponovo učitajte odjeljak.'
+      : 'Nismo mogli potvrditi izmjene. Provjerite vezu i prijavu prije ponovnog pokušaja.';
+    if (publishing) retry.hidden = false;
   } finally { setBusy(false); }
 });

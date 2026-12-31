@@ -70,7 +70,7 @@ export async function showReading(next = feed, append = false) {
     more.textContent = 'Prikažite još članaka ↓';
     more.hidden = rows.length <= pageSize;
     status.textContent = list.childElementCount ? '' : review
-      ? 'Trenutno nema članaka poslanih na pregled.' : 'Još nema objavljenih članaka.';
+      ? 'Trenutno nema članaka spremnih za objavu.' : 'Još nema objavljenih članaka.';
   } catch {
     if (ticket !== generation) return;
     status.textContent = 'Nismo mogli učitati članke.';

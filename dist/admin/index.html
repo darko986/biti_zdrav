@@ -9,8 +9,8 @@
 <title>Kontrolna tabla | BITI ZDRAV</title>
 <link rel="icon" href="../assets/biti-zdrav-brand.jpg">
 <link rel="stylesheet" href="../style.css?v=4">
-<link rel="stylesheet" href="panel.css?v=7">
-<script type="module" src="panel.js?v=7"></script>
+<link rel="stylesheet" href="panel.css?v=8">
+<script type="module" src="panel.js?v=8"></script>
 <link rel="stylesheet" href="../blog/blog.css">
 </head>
 <body class="team">
@@ -54,11 +54,11 @@
       <div class="heading-row">
         <h2>Članci</h2>
         <div class="reading-filter" role="group" aria-label="Prikaz članaka">
-          <button type="button" data-feed="review" aria-pressed="true">Na pregledu</button>
+          <button type="button" data-feed="review" aria-pressed="true">Spremno za objavu</button>
           <button type="button" data-feed="published" aria-pressed="false">Objavljeni</button>
         </div>
       </div>
-      <p class="hint">Članke možete samo čitati. Tekstove na pregledu zadržite unutar tima.</p>
+      <p class="hint">Članke možete samo čitati. Neobjavljene tekstove zadržite unutar tima.</p>
       <p id="reading-status" role="status"></p>
       <ul id="reading-list"></ul>
       <button type="button" id="reading-more" class="back" hidden>Prikažite još članaka ↓</button>
@@ -100,11 +100,11 @@
           </div>
           <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label" class="prose"></div>
           <p class="hint">Ne unosite lične podatke klijenata. Promjene sačuvajte prije napuštanja stranice.</p>
+          <p class="hint" id="post-save-help" hidden>Nacrt vidite vi i administrator. Odaberite „Sačuvajte“ da članak bude dostupan timu, pa odlučite kada ćete ga objaviti.</p>
           <div class="actions">
             <button type="button" class="back" id="preview">Pregled članka ↗</button>
             <button class="secondary" value="draft">Sačuvajte nacrt</button>
-            <button class="button" id="submit-post" value="review">Pošaljite na pregled</button>
-            <button class="button" id="publish" value="publish" hidden>Objavite na stagingu</button>
+            <button class="button" id="publish" value="publish">Sačuvajte</button>
           </div>
           <p role="status" id="save-status"></p>
         </fieldset>
@@ -116,7 +116,7 @@
         <h2>Tekstovi sajta</h2>
         <a class="back" id="open-page" href="../" target="_blank" rel="noopener">Pogledajte staging ↗</a>
       </div>
-      <p class="hint">Tim dijeli jedan nacrt po odjeljku. Samo administrator može objaviti promjene na stagingu.</p>
+      <p class="hint">Moderatori i administratori dijele jedan nacrt po odjeljku. Objavom se na staging prenose sve izmjene tog odjeljka.</p>
       <label for="page-select">Stranica ili odjeljak</label>
       <select id="page-select"></select>
       <p id="page-status" role="status"></p>
@@ -131,8 +131,7 @@
           <p id="no-changes" hidden>Tekst se podudara s onim na stagingu.</p>
           <div class="actions">
             <button class="secondary" value="draft">Sačuvajte nacrt</button>
-            <button class="button" id="send-page" value="review">Pošaljite na pregled</button>
-            <button class="button" id="approve-page" value="publish" hidden>Objavite na stagingu</button>
+            <button class="button" id="approve-page" value="publish">Sačuvajte</button>
             <button class="back" type="button" id="discard-page" hidden>Odbacite nacrt</button>
           </div>
           <p id="page-result" role="status"></p>
@@ -151,9 +150,9 @@
           <label for="member-role">Uloga</label>
           <select id="member-role" required aria-describedby="role-help">
             <option value="user">Korisnik · samo čitanje</option>
-            <option value="moderator">Moderator · uređivanje</option>
+            <option value="moderator">Moderator · uređivanje i objava</option>
           </select>
-          <p id="role-help" class="hint">Korisnik čita objavljene članke i one poslane na pregled. Moderator može pisati članke i uređivati tekstove sajta.</p>
+          <p id="role-help" class="hint">Korisnik čita objavljene članke i one spremne za objavu. Moderator može uređivati i objavljivati svoje članke i zajedničke tekstove sajta na stagingu.</p>
           <label for="display-name">Ime i prezime</label>
           <input id="display-name" autocomplete="off" maxlength="80" required>
           <label for="member-email">Email adresa</label>
@@ -211,6 +210,18 @@
   </div>
   <button class="button" id="retry" hidden>Pokušajte ponovo</button>
 </main>
+<dialog id="publication" aria-labelledby="publication-title" aria-describedby="publication-name publication-help">
+  <form method="dialog">
+    <p class="eyebrow" id="publication-state">Spremno za objavu</p>
+    <h2 id="publication-title">Želite li sada objaviti na stagingu?</h2>
+    <p><strong id="publication-name"></strong></p>
+    <p id="publication-help"></p>
+    <div class="actions">
+      <button class="secondary" value="later" autofocus>Ostavite za kasnije</button>
+      <button class="button" value="publish">Objavite na stagingu</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="change-role" aria-labelledby="role-title" aria-describedby="role-summary role-rights">
   <form method="dialog">
     <h2 id="role-title">Promjena uloge</h2>

@@ -185,8 +185,10 @@
 #list select { width:auto; padding:10px; cursor:pointer; }
 #list select:disabled { cursor:wait; opacity:.6; }
 #list .remove { color:#8b3729; border-color:#b47769; }
-#change-role, #remove-member { overflow-wrap:anywhere; }
-#change-role p, #remove-member p { margin:12px 0; font-size:16px; }
+#publication, #change-role, #remove-member { overflow-wrap:anywhere; }
+#publication p:not(.eyebrow), #change-role p, #remove-member p { margin:12px 0; font-size:16px; }
+#publication .actions { margin-top:22px; gap:10px; }
+#publication .actions button { flex:1 1 auto; justify-content:center; padding:13px 14px; }
 #remove-confirm { margin:8px 0; }
 #remove-code { font-family:monospace; font-size:18px; }
 #change-role .actions, #remove-member .actions { margin-top:22px; }
